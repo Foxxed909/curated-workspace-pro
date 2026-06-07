@@ -1,0 +1,120 @@
+{
+  "manifest_version": 3,
+  "name": "Curated Workspace Pro",
+  "version": "15.0",
+  "description": "Ultimate productivity hub v15 - calculator, unit converter, kanban board, color tools, QR generator, 40+ new features, and multi-provider AI chat",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "cosmetic.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "permissions": [
+    "alarms",
+    "bookmarks",
+    "history",
+    "clipboardRead",
+    "clipboardWrite",
+    "contextMenus",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "notifications",
+    "scripting",
+    "sessions",
+    "storage",
+    "tabGroups",
+    "tabs",
+    "webNavigation",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://api.coingecko.com/*",
+    "https://api.exchangerate-api.com/*",
+    "https://api.frankfurter.app/*",
+    "https://api.github.com/*",
+    "https://api.open-meteo.com/*",
+    "https://api.pwnedpasswords.com/*",
+    "https://dns.google/*",
+    "https://fonts.googleapis.com/*",
+    "https://fonts.gstatic.com/*",
+    "https://hacker-news.firebaseio.com/*",
+    "https://ipapi.co/*",
+    "https://openrouter.ai/*",
+    "https://pypi.org/*",
+    "https://registry.npmjs.org/*",
+    "https://wttr.in/*",
+    "https://api.qrserver.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "rules.json"
+      },
+      {
+        "id": "https",
+        "enabled": true,
+        "path": "rules_https.json"
+      },
+      {
+        "id": "cookies",
+        "enabled": false,
+        "path": "rules_cookies.json"
+      }
+    ]
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png"
+    },
+    "default_title": "Curated Workspace"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://hacker-news.firebaseio.com https://api.open-meteo.com https://api.anthropic.com https://api.openai.com https://openrouter.ai https://api.pwnedpasswords.com https://api.github.com https://registry.npmjs.org https://pypi.org https://dns.google https://api.exchangerate-api.com https://api.coingecko.com https://wttr.in https://ipapi.co https://api.qrserver.com"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "adblocker.html",
+        "adblocker.js",
+        "cosmetic.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

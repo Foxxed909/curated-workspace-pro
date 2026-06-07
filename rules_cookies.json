@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1, "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [{ "header": "Set-Cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "domainType": "thirdParty",
+      "resourceTypes": ["script","image","xmlhttprequest","sub_frame","stylesheet","font","other"]
+    }
+  }
+]

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ad Blocker — Curated Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0d0c10;color:#e5e1e7;font-family:'Inter',sans-serif}
+.mi{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;line-height:1}
+body{padding:28px 32px;max-width:900px;margin:0 auto}
+
+h1{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#f4f4f5;margin:0 0 4px}
+.sub{font-size:13px;color:#52525b;margin:0 0 28px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.stat-card{border-radius:12px;padding:18px;text-align:center}
+.sc-v{font-family:'Manrope',sans-serif;font-size:32px;font-weight:800;line-height:1;margin:0 0 5px}
+.sc-l{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#71717a}
+
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:20px;margin-bottom:16px}
+.sec{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#d4d4d8;margin:0 0 14px}
+
+.tog{position:relative;width:44px;height:24px;cursor:pointer;flex-shrink:0;display:inline-block}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-t{position:absolute;inset:0;border-radius:12px;background:#2a2830;transition:background .2s}
+.tog-k{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tog input:checked~.tog-t{background:#7c3aed}
+.tog input:checked~.tog-k{transform:translateX(20px)}
+
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white}
+.btn-p:hover{opacity:.88}
+.btn-s{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#a1a1aa}
+.btn-s:hover{background:rgba(255,255,255,.09)}
+.btn-d{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171}
+.btn-d:hover{background:rgba(239,68,68,.18)}
+
+input[type=text]{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;color:#e5e1e7;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s}
+input[type=text]:focus{border-color:rgba(167,139,250,.4)}
+
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.row:last-child{border:none}
+.row-lbl{font-size:13px;font-weight:600;color:#d4d4d8}
+.row-sub{font-size:11px;color:#52525b;margin-top:2px}
+
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tag-r{background:rgba(239,68,68,.12);color:#f87171}
+.tag-g{background:rgba(16,185,129,.12);color:#6ee7b7}
+.tag-y{background:rgba(234,179,8,.12);color:#fde047}
+
+.domain-chip{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:12px;font-family:'JetBrains Mono',monospace;color:#d4d4d8}
+.domain-chip button{background:transparent;border:none;color:#52525b;cursor:pointer;font-size:14px;padding:0;line-height:1;transition:color .15s}
+.domain-chip button:hover{color:#f87171}
+
+.bar-wrap{flex:1;background:rgba(255,255,255,.05);border-radius:9999px;height:4px;margin:0 10px}
+.bar{height:100%;border-radius:9999px;background:linear-gradient(to right,#7c3aed,#4f46e5);min-width:3px;transition:width .7s ease}
+
+/* Mini donut chart */
+#donut-canvas{display:block;margin:0 auto 12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#71717a;margin-bottom:4px}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.sk{background:rgba(255,255,255,.04);border-radius:8px;animation:sk 1.5s ease-in-out infinite}
+@keyframes sk{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* History timeline */
+.hist-bar{width:8px;border-radius:3px;background:rgba(124,58,237,.4);transition:height .4s ease;cursor:default}
+.hist-bar:hover{background:#7c3aed}
+</style>
+</head>
+<body>
+
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+  <span class="material-symbols-outlined mi" style="font-size:28px;color:#a78bfa">shield</span>
+  <h1>Ad Blocker</h1>
+  <label class="tog" style="margin-left:auto"><input type="checkbox" id="master-toggle" checked/><div class="tog-t"></div><div class="tog-k"></div></label>
+</div>
+<p class="sub" id="master-status">Active — blocking ads and trackers across all sites</p>
+
+<!-- Stats row -->
+<div class="grid3">
+  <div class="stat-card" style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2)">
+    <p class="sc-v" style="color:#c4b5fd" id="stat-total">0</p>
+    <p class="sc-l">Total Blocked</p>
+  </div>
+  <div class="stat-card" style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2)">
+    <p class="sc-v" style="color:#86efac" id="stat-mb">0 MB</p>
+    <p class="sc-l">Data Saved</p>
+  </div>
+  <div class="stat-card" style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2)">
+    <p class="sc-v" style="color:#93c5fd" id="stat-rules">150</p>
+    <p class="sc-l">Active Rules</p>
+  </div>
+</div>
+
+<!-- Top blocked domains chart -->
+<div class="card">
+  <p class="sec">Top Blocked Domains Today</p>
+  <div id="top-domains" style="display:flex;flex-direction:column;gap:10px">
+    <div class="sk" style="height:20px"></div>
+    <div class="sk" style="height:20px"></div>
+    <div class="sk" style="height:20px"></div>
+  </div>
+</div>
+
+<!-- Blocklist toggles -->
+<div class="card">
+  <p class="sec">Blocklist Settings</p>
+  <div class="row">
+    <div><p class="row-lbl">Ad Networks</p><p class="row-sub">Block ad delivery from 150+ ad networks</p></div>
+    <label class="tog"><input type="checkbox" id="tog-ads" checked/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+  <div class="row">
+    <div><p class="row-lbl">Tracking Pixels & Analytics</p><p class="row-sub">Block FB Pixel, Google Analytics, Bing, Pinterest etc.</p></div>
+    <label class="tog"><input type="checkbox" id="tog-tracking" checked/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+  <div class="row">
+    <div><p class="row-lbl">Social Media Trackers</p><p class="row-sub">Block cross-site tracking from Twitter, LinkedIn, TikTok</p></div>
+    <label class="tog"><input type="checkbox" id="tog-social" checked/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+  <div class="row">
+    <div><p class="row-lbl">Cookie Consent Banners</p><p class="row-sub">Cosmetically hide cookie/GDPR popups</p></div>
+    <label class="tog"><input type="checkbox" id="tog-cookies-cosmetic"/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+  <div class="row">
+    <div><p class="row-lbl">Cosmetic Filtering</p><p class="row-sub">Collapse empty ad containers after network blocking</p></div>
+    <label class="tog"><input type="checkbox" id="tog-cosmetic" checked/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+  <div class="row">
+    <div><p class="row-lbl">HTTPS Enforcer</p><p class="row-sub">Upgrade all HTTP links to HTTPS</p></div>
+    <label class="tog"><input type="checkbox" id="tog-https" checked/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+  <div class="row">
+    <div><p class="row-lbl">Third-Party Cookie Blocker</p><p class="row-sub">Strip Set-Cookie headers from 3rd-party requests</p></div>
+    <label class="tog"><input type="checkbox" id="tog-3p-cookies"/><div class="tog-t"></div><div class="tog-k"></div></label>
+  </div>
+</div>
+
+<!-- Whitelist -->
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <p class="sec" style="margin:0">Allowlist (Whitelist)</p>
+    <span id="whitelist-count" style="font-size:12px;color:#52525b">0 sites</span>
+  </div>
+  <p style="font-size:12px;color:#52525b;margin:0 0 14px">Sites on this list will bypass all blocking. Use for sites that break with the blocker on.</p>
+  <div style="display:flex;gap:10px;margin-bottom:14px">
+    <input type="text" id="whitelist-input" placeholder="e.g. example.com" style="flex:1"/>
+    <button class="btn btn-p" id="btn-whitelist-add" style="font-size:12px">Add Site</button>
+  </div>
+  <div id="whitelist-list" style="display:flex;flex-direction:column;gap:7px">
+    <p style="font-size:12px;color:#52525b">No sites whitelisted. Add sites that break with the blocker on.</p>
+  </div>
+</div>
+
+<!-- Custom block rules -->
+<div class="card">
+  <p class="sec">Custom Block Rules</p>
+  <p style="font-size:12px;color:#52525b;margin:0 0 14px">Add your own domains to block. Useful for blocking specific sites entirely.</p>
+  <div style="display:flex;gap:10px;margin-bottom:14px">
+    <input type="text" id="custom-rule-input" placeholder="e.g. annoying-site.com" style="flex:1"/>
+    <button class="btn btn-p" id="btn-custom-add" style="font-size:12px">Block Domain</button>
+  </div>
+  <div id="custom-rules-list" style="display:flex;flex-direction:column;gap:7px">
+    <p style="font-size:12px;color:#52525b">No custom rules. Add domains you want to block.</p>
+  </div>
+</div>
+
+<!-- Danger zone -->
+<div class="card" style="border-color:rgba(239,68,68,.2)">
+  <p class="sec" style="color:#f87171">⚠️ Reset</p>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="btn btn-d" id="btn-reset-counts" style="font-size:12px">Reset Block Counts</button>
+    <button class="btn btn-d" id="btn-reset-all" style="font-size:12px">Reset Everything</button>
+    <span style="font-size:11px;color:#52525b">Clears stats and resets all settings to default.</span>
+  </div>
+</div>
+
+<script src="adblocker.js"></script>
+</body>
+</html>

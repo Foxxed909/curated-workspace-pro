@@ -1,0 +1,23 @@
+{
+  "name": "curated-workspace-pro",
+  "version": "14.0.0",
+  "description": "Ultimate productivity hub v14 - workspace health, stronger empty states, multi-provider AI chat, AI web sidebar control, and ad blocking",
+  "main": "tailwind.config.js",
+  "dependencies": {
+    "mini-svg-data-uri": "^1.4.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "tailwindcss": "^3.4.19"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -i input.css -o tailwind.min.css --minify",
+    "watch:css": "tailwindcss -i input.css -o tailwind.min.css --watch",
+    "test": "node tests/smoke.js"
+  },
+  "keywords": ["chrome-extension", "productivity", "new-tab", "ad-blocker", "notes", "expense-tracker", "meetings"],
+  "author": "BlackPC",
+  "license": "MIT",
+  "type": "commonjs"
+}

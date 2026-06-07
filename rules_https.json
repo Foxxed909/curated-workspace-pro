@@ -1,0 +1,26 @@
+[
+  {
+    "id": 10001,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://\\1"
+      }
+    },
+    "condition": {
+      "regexFilter": "^http://(.+)$",
+      "resourceTypes": ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "xmlhttprequest", "media", "object", "other"]
+    }
+  },
+  {
+    "id": 10002,
+    "priority": 2,
+    "action": {
+      "type": "upgradeScheme"
+    },
+    "condition": {
+      "resourceTypes": ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "xmlhttprequest", "media", "object", "other"]
+    }
+  }
+]

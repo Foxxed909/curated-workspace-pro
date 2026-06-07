@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Curated Workspace</title>
+<link rel="stylesheet" href="tailwind.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:'Inter',sans-serif;background:#0d0c10;color:#e5e1e7;display:flex;flex-direction:column}
+.mono{font-family:'JetBrains Mono',monospace}
+.mi{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;line-height:1;font-size:inherit}
+
+/* BG */
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;transition:opacity .4s}
+.orb1{width:700px;height:700px;background:radial-gradient(circle,rgba(124,58,237,.15),transparent);top:-250px;left:-150px;animation:ob1 22s ease-in-out infinite}
+.orb2{width:600px;height:600px;background:radial-gradient(circle,rgba(29,78,216,.12),transparent);bottom:-200px;right:-100px;animation:ob2 28s ease-in-out infinite}
+@keyframes ob1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,50px)}}
+@keyframes ob2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-40px)}}
+#scene-layer,#bg-wp{position:fixed;inset:0;z-index:0;pointer-events:none}
+#scene-layer{opacity:0;transition:opacity .45s;background:#080b12;overflow:hidden}
+#scene-layer::before,#scene-layer::after{content:"";position:absolute;inset:-12%;pointer-events:none}
+#bg-wp{background-size:cover;background-position:center;opacity:0;transition:opacity .5s}
+body.has-wp #bg-wp{opacity:1}
+body[class*="scene-"] .orb{opacity:0}
+body.scene-space #scene-layer,body.scene-rain #scene-layer,body.scene-snow #scene-layer,body.scene-thunder #scene-layer,body.scene-lightning #scene-layer{opacity:1}
+body.scene-minimal #scene-layer{opacity:0}
+body.scene-space{background:#050813}
+body.scene-space #scene-layer{background:radial-gradient(circle at 20% 20%,rgba(96,165,250,.22),transparent 28%),radial-gradient(circle at 78% 32%,rgba(45,212,191,.12),transparent 28%),linear-gradient(135deg,#030712 0%,#0b1020 55%,#020617 100%)}
+body.scene-space #scene-layer::before{background-image:radial-gradient(#fff 0 1px,transparent 1.3px),radial-gradient(rgba(147,197,253,.85) 0 1px,transparent 1.4px);background-size:90px 90px,140px 140px;background-position:0 0,30px 50px;opacity:.42;animation:scene-drift 90s linear infinite}
+body.scene-space #scene-layer::after{background:radial-gradient(ellipse at 48% 50%,rgba(124,58,237,.2),transparent 36%),radial-gradient(ellipse at 65% 70%,rgba(14,165,233,.15),transparent 38%);filter:blur(18px);opacity:.7;animation:scene-breathe 18s ease-in-out infinite}
+body.scene-rain{background:#071016}
+body.scene-rain #scene-layer{background:linear-gradient(180deg,#08111a,#0b1117 55%,#05070a)}
+body.scene-rain #scene-layer::before{background-image:linear-gradient(105deg,transparent 0 43%,rgba(191,219,254,.32) 44% 45%,transparent 46% 100%);background-size:38px 96px;opacity:.5;animation:rain-fall .9s linear infinite}
+body.scene-rain #scene-layer::after{background:radial-gradient(circle at 22% 16%,rgba(59,130,246,.14),transparent 28%),linear-gradient(180deg,rgba(8,13,20,.25),rgba(0,0,0,.45));backdrop-filter:blur(1px)}
+body.scene-snow{background:#0d1218}
+body.scene-snow #scene-layer{background:linear-gradient(180deg,#111827,#0b1320 58%,#070a10)}
+body.scene-snow #scene-layer::before{background-image:radial-gradient(rgba(255,255,255,.9) 0 1.5px,transparent 1.8px),radial-gradient(rgba(219,234,254,.7) 0 2px,transparent 2.4px);background-size:86px 86px,132px 132px;background-position:0 0,42px 22px;opacity:.5;animation:snow-drift 18s linear infinite}
+body.scene-snow #scene-layer::after{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(15,23,42,.3))}
+body.scene-thunder,body.scene-lightning{background:#06080d}
+body.scene-thunder #scene-layer,body.scene-lightning #scene-layer{background:radial-gradient(circle at 50% 18%,rgba(71,85,105,.28),transparent 32%),linear-gradient(180deg,#090b12,#05070b 65%,#020304)}
+body.scene-thunder #scene-layer::before,body.scene-lightning #scene-layer::before{background:radial-gradient(ellipse at 25% 28%,rgba(148,163,184,.18),transparent 30%),radial-gradient(ellipse at 75% 22%,rgba(71,85,105,.24),transparent 34%);filter:blur(16px);animation:cloud-roll 34s ease-in-out infinite}
+body.scene-thunder #scene-layer::after,body.scene-lightning #scene-layer::after{background:linear-gradient(115deg,transparent 0 45%,rgba(147,197,253,.0) 46%,rgba(147,197,253,.5) 47%,rgba(255,255,255,.72) 47.4%,transparent 49% 100%);opacity:0;animation:lightning-flash 9s steps(1,end) infinite}
+body.scene-thunder #scene-layer::after{animation-duration:14s}
+body.scene-lightning #scene-layer::after{animation-duration:6s}
+body[class*="scene-"] #topbar{background:rgba(5,8,15,.78);border-bottom-color:rgba(148,163,184,.12)}
+body[class*="scene-"] #sidebar{background:rgba(5,8,15,.36);border-right-color:rgba(148,163,184,.1)}
+body[class*="scene-"] .card{background:rgba(8,12,20,.58);border-color:rgba(148,163,184,.12);backdrop-filter:blur(16px)}
+body[class*="scene-"] .btn-s,body[class*="scene-"] .btn-g{background:rgba(15,23,42,.56);border-color:rgba(148,163,184,.12)}
+.scene-tile{height:62px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:#111827;cursor:pointer;position:relative;overflow:hidden;padding:8px;display:flex;align-items:flex-end;color:#e5e7eb;font-size:11px;font-weight:800;letter-spacing:.03em;transition:border-color .15s,transform .15s}
+.scene-tile:hover{border-color:rgba(167,139,250,.7);transform:translateY(-1px)}
+.scene-tile.active{border-color:#86efac;box-shadow:0 0 0 2px rgba(134,239,172,.13)}
+.scene-tile span{position:relative;z-index:1;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.scene-tile[data-scene="space"]{background:radial-gradient(circle at 25% 25%,#60a5fa55,transparent 28%),linear-gradient(135deg,#020617,#172554)}
+.scene-tile[data-scene="rain"]{background:repeating-linear-gradient(105deg,transparent 0 10px,#bfdbfe55 11px 12px,transparent 13px 24px),linear-gradient(180deg,#0f172a,#020617)}
+.scene-tile[data-scene="snow"]{background:radial-gradient(#fff 0 1px,transparent 2px),linear-gradient(180deg,#1e293b,#0f172a);background-size:18px 18px,auto}
+.scene-tile[data-scene="thunder"]{background:radial-gradient(circle at 50% 20%,#94a3b855,transparent 35%),linear-gradient(180deg,#111827,#020617)}
+.scene-tile[data-scene="lightning"]{background:linear-gradient(115deg,transparent 0 47%,#e0f2fe 48%,transparent 50%),linear-gradient(180deg,#111827,#020617)}
+.scene-tile[data-scene="minimal"]{background:linear-gradient(135deg,#0d0c10,#18171c)}
+@keyframes scene-drift{to{transform:translate3d(-120px,70px,0)}}
+@keyframes scene-breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.82;transform:scale(1.04)}}
+@keyframes rain-fall{to{transform:translate3d(-38px,96px,0)}}
+@keyframes snow-drift{to{transform:translate3d(50px,132px,0)}}
+@keyframes cloud-roll{0%,100%{transform:translateX(-2%)}50%{transform:translateX(4%)}}
+@keyframes lightning-flash{0%,78%,82%,100%{opacity:0}79%,81%{opacity:.82}}
+@media (prefers-reduced-motion:reduce){
+  #scene-layer::before,#scene-layer::after,.orb{animation:none!important}
+}
+
+/* Top nav bar */
+#topbar{display:flex;align-items:center;gap:0;background:rgba(13,12,16,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);z-index:100;flex-shrink:0;position:relative}
+#topbar-brand{display:flex;align-items:center;gap:8px;padding:0 20px;border-right:1px solid rgba(255,255,255,.06);flex-shrink:0}
+#topbar-brand img{width:20px;height:20px;border-radius:5px}
+#topbar-nav{display:flex;flex:1;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3f3a4a transparent;padding-bottom:2px;box-shadow:inset 18px 0 18px -24px rgba(196,181,253,.8),inset -18px 0 18px -24px rgba(196,181,253,.8)}
+#topbar-nav::-webkit-scrollbar{height:5px}
+#topbar-nav::-webkit-scrollbar-track{background:transparent}
+#topbar-nav::-webkit-scrollbar-thumb{background:#3f3a4a;border-radius:999px}
+#topbar-nav::-webkit-scrollbar-thumb:hover{background:#6d5f8f}
+.tnav{padding:0 16px;height:46px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#52525b;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;background:transparent;border-top:none;border-left:none;border-right:none;font-family:inherit;letter-spacing:.02em}
+.tnav:hover{color:#a1a1aa}
+.tnav.active{color:#c4b5fd;border-bottom-color:#7c3aed}
+.tnav .mi{font-size:15px}
+#topbar-right{display:flex;align-items:center;gap:6px;padding:0 14px;flex-shrink:0;border-left:1px solid rgba(255,255,255,.06)}
+
+/* Main body */
+#app-body{flex:1;display:flex;overflow:hidden;position:relative;z-index:10}
+
+/* Sidebar */
+#sidebar{width:52px;min-width:52px;height:100%;background:rgba(255,255,255,.02);border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:2px;transition:width .2s ease;overflow:hidden;flex-shrink:0;z-index:20}
+#sidebar.expanded{width:200px;align-items:flex-start}
+.sbi{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-radius:8px;margin:0 6px;transition:all .15s;color:#52525b;white-space:nowrap;width:calc(100% - 12px);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.sbi:hover{color:#a1a1aa;background:rgba(255,255,255,.04)}
+.sbi.active{color:#c4b5fd;background:rgba(124,58,237,.12)}
+.sbi .mi{font-size:18px;flex-shrink:0}
+.sbi-label{opacity:0;transition:opacity .15s;pointer-events:none}
+#sidebar.expanded .sbi-label{opacity:1}
+#sidebar-toggle{padding:8px 14px;cursor:pointer;color:#3a3840;transition:color .15s;display:flex;margin:0 auto}
+#sidebar-toggle:hover{color:#71717a}
+#sidebar.expanded #sidebar-toggle{margin:0 6px}
+
+/* Content */
+#content{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+
+/* Panels */
+.panel{display:none;flex:1;overflow-y:auto;padding:24px 28px 144px}
+.panel.active{display:block}
+.panel::-webkit-scrollbar{width:3px}
+.panel::-webkit-scrollbar-thumb{background:#2a2830;border-radius:2px}
+.empty-state{padding:28px 16px;text-align:center;border:1px dashed rgba(196,181,253,.18);border-radius:12px;background:rgba(124,58,237,.05)}
+.empty-state .mi{font-size:30px;color:#a78bfa;display:block;margin-bottom:10px}
+.empty-state-title{font-size:13px;font-weight:700;color:#d4d4d8;margin:0 0 5px}
+.empty-state-copy{font-size:12px;color:#71717a;line-height:1.5;margin:0 auto 14px;max-width:460px}
+
+/* Command palette */
+#cmd-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:flex-start;justify-content:center;padding-top:120px}
+#cmd-overlay.open{display:flex}
+#cmd-box{width:580px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)}
+#cmd-input{width:100%;padding:16px 20px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.08);color:#e5e1e7;font-size:15px;outline:none;font-family:'Inter',sans-serif}
+#cmd-input::placeholder{color:#52525b}
+#cmd-results{max-height:380px;overflow-y:auto}
+.cmd-item{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:background .1s}
+.cmd-item:hover,.cmd-item.selected{background:rgba(124,58,237,.15)}
+.cmd-item .cmd-icon{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.cmd-item .cmd-title{font-size:13px;color:#d4d4d8;font-weight:500}
+.cmd-item .cmd-sub{font-size:11px;color:#52525b;margin-top:1px}
+.cmd-group{padding:6px 16px 4px;font-size:10px;color:#3a3840;text-transform:uppercase;letter-spacing:.1em}
+
+/* Search */
+.search-wrap{position:relative;width:100%;max-width:580px}
+#search-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:9999px;padding:13px 52px;font-size:15px;color:#e5e1e7;outline:none;transition:all .2s;font-family:inherit}
+#search-input:focus{background:rgba(255,255,255,.09);border-color:rgba(167,139,250,.5);box-shadow:0 0 0 3px rgba(124,58,237,.12),0 8px 30px rgba(0,0,0,.3)}
+#search-input::placeholder{color:#52525b}
+
+/* Buttons */
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;line-height:1}
+.btn-p{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white}
+.btn-p:hover{opacity:.88}
+.btn-s{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#a1a1aa}
+.btn-s:hover{background:rgba(255,255,255,.09);color:#d4d4d8}
+.btn-d{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171}
+.btn-d:hover{background:rgba(239,68,68,.18)}
+.btn-g{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#71717a}
+.btn-g:hover{background:rgba(255,255,255,.07);color:#a1a1aa}
+
+/* Card */
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;transition:border-color .2s}
+.card-hover:hover{border-color:rgba(255,255,255,.12)}
+
+/* Toggle */
+.tog{position:relative;width:38px;height:20px;cursor:pointer;flex-shrink:0;display:inline-block}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-t{position:absolute;inset:0;border-radius:10px;background:#2a2830;transition:background .2s}
+.tog-k{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:white;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tog input:checked~.tog-t{background:#7c3aed}
+.tog input:checked~.tog-k{transform:translateX(18px)}
+
+/* Inputs */
+input[type=text],input[type=password],input[type=number],input[type=url],textarea,select{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;color:#e5e1e7;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:rgba(167,139,250,.4)}
+select option{background:#1a1820}
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.1);outline:none;border:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#7c3aed;cursor:pointer}
+input[type=color]{width:36px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:transparent;cursor:pointer;padding:2px}
+
+/* Section title */
+.sec{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#d4d4d8;margin:0 0 14px}
+
+/* Grid helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+/* Set row */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.set-row:last-child{border:none}
+.set-lbl{font-size:13px;font-weight:600;color:#d4d4d8}
+.set-sub{font-size:11px;color:#52525b;margin-top:2px}
+
+/* Code / mono elements */
+code{font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(124,58,237,.1);color:#a78bfa;padding:1px 6px;border-radius:4px}
+.code-block{font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:12px;color:#d4d4d8;overflow-x:auto;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+
+/* Port dot */
+.port-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* Skill bar */
+.skill-bar{height:4px;border-radius:9999px;background:linear-gradient(to right,#7c3aed,#4f46e5);transition:width .8s ease}
+
+/* Weather */
+#weather{display:none;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:12px}
+#weather.show{display:flex}
+
+/* Pomo ring */
+#pomo-svg{transform:rotate(-90deg)}
+#pomo-arc{stroke-dasharray:346;stroke-dashoffset:346;transition:stroke-dashoffset 1s linear}
+
+/* Heat */
+.heat{width:12px;height:12px;border-radius:3px;cursor:pointer;transition:opacity .15s}
+.heat:hover{opacity:.7}
+.h0{background:rgba(255,255,255,.05)}.h1{background:rgba(124,58,237,.3)}.h2{background:rgba(124,58,237,.6)}.h3{background:#7c3aed}
+
+/* Screen time bar */
+.st-bar{height:4px;border-radius:9999px;background:linear-gradient(to right,#7c3aed,#4f46e5);min-width:3px;transition:width .8s ease}
+
+/* Sound btn */
+.snd{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .2s;font-family:inherit;width:100%}
+.snd:hover{background:rgba(255,255,255,.06)}
+.snd.on{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.3)}
+.snd .em{font-size:20px}.snd .slb{font-size:11px;color:#71717a}.snd.on .slb{color:#a78bfa}
+
+/* Tag */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tag-p{background:rgba(124,58,237,.15);color:#a78bfa}
+.tag-g{background:rgba(16,185,129,.15);color:#6ee7b7}
+.tag-r{background:rgba(239,68,68,.12);color:#f87171}
+.tag-b{background:rgba(59,130,246,.12);color:#93c5fd}
+.tag-y{background:rgba(234,179,8,.12);color:#fde047}
+
+/* Notes modal */
+#notes-modal{display:none;position:fixed;bottom:84px;right:24px;width:310px;z-index:200}
+#notes-modal.open{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+/* FAB */
+#fab{position:fixed;bottom:24px;right:24px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 4px 20px rgba(124,58,237,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;z-index:100;transition:all .2s}
+#fab:hover{transform:scale(1.1)}
+
+/* Kbd */
+kbd{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:10px;font-family:'JetBrains Mono',monospace;color:#71717a;line-height:1.6}
+
+/* Skeleton */
+.sk{background:rgba(255,255,255,.04);border-radius:10px;animation:skp 1.5s ease-in-out infinite}
+@keyframes skp{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Fade stagger */
+.fi{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease}
+body.rdy .fi{opacity:1;transform:none}
+.d1{transition-delay:.04s}.d2{transition-delay:.1s}.d3{transition-delay:.16s}.d4{transition-delay:.22s}.d5{transition-delay:.28s}.d6{transition-delay:.34s}
+
+/* Accent color var */
+:root{--accent:#7c3aed;--accent2:#4f46e5;--focus-mode:0}
+body.focus-mode #topbar-nav,body.focus-mode #sidebar{display:none !important}
+body.focus-mode .panel:not(#panel-home){display:none !important}
+body.focus-mode #panel-home{display:block !important}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div><div class="orb orb2"></div>
+<div id="scene-layer"></div>
+<div id="bg-wp"></div>
+
+<!-- Command Palette -->
+<div id="cmd-overlay">
+  <div id="cmd-box">
+    <input id="cmd-input" placeholder="Search commands, shortcuts, tools…" autocomplete="off"/>
+    <div id="cmd-results"></div>
+  </div>
+</div>
+
+<!-- Top Nav Bar -->
+<div id="topbar">
+  <div id="topbar-brand">
+    <img src="icon48.png" alt="CW" id="brand-img" onerror="this.style.display='none'"/>
+    <span style="font-family:Manrope;font-size:13px;font-weight:800;color:#c4b5fd">CW</span>
+    <span style="font-size:9px;font-weight:700;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;padding:2px 6px;border-radius:4px;letter-spacing:.05em">PRO</span>
+    <span style="font-size:9px;font-weight:800;color:#86efac;border:1px solid rgba(134,239,172,.28);background:rgba(34,197,94,.08);padding:2px 6px;border-radius:4px;letter-spacing:.05em">V15</span>
+  </div>
+  <div id="topbar-nav">
+    <button class="tnav active" data-panel="home"><span class="material-symbols-outlined mi">home</span>Home</button>
+    <button class="tnav" data-panel="dev"><span class="material-symbols-outlined mi">terminal</span>Dev Tools</button>
+    <button class="tnav" data-panel="focus"><span class="material-symbols-outlined mi">timer</span>Focus</button>
+    <button class="tnav" data-panel="github"><span class="material-symbols-outlined mi">code</span>GitHub</button>
+    <button class="tnav" data-panel="stats"><span class="material-symbols-outlined mi">bar_chart</span>Stats</button>
+    <button class="tnav" data-panel="data"><span class="material-symbols-outlined mi">monitoring</span>Data</button>
+    <button class="tnav" data-panel="tasks"><span class="material-symbols-outlined mi">task_alt</span>Tasks</button>
+    <button class="tnav" data-panel="workspaces"><span class="material-symbols-outlined mi">hub</span>Workspaces</button>
+    <button class="tnav" data-panel="apitester"><span class="material-symbols-outlined mi">api</span>API</button>
+    <button class="tnav" data-panel="rss"><span class="material-symbols-outlined mi">rss_feed</span>Feeds</button>
+    <button class="tnav" data-panel="notes-pro"><span class="material-symbols-outlined mi">article</span>Notes</button>
+    <button class="tnav" data-panel="expenses"><span class="material-symbols-outlined mi">receipt_long</span>Expenses</button>
+    <button class="tnav" data-panel="meetings"><span class="material-symbols-outlined mi">calendar_month</span>Meetings</button>
+    <button class="tnav" data-panel="habits"><span class="material-symbols-outlined mi">checklist</span>Habits</button>
+    <button class="tnav" data-panel="snippets"><span class="material-symbols-outlined mi">code_blocks</span>Snippets</button>
+    <button class="tnav" data-panel="vault"><span class="material-symbols-outlined mi">vpn_key</span>Vault</button>
+    <button class="tnav" data-panel="aichat"><span class="material-symbols-outlined mi">smart_toy</span>AI Chat</button>
+    <button class="tnav" data-panel="reading"><span class="material-symbols-outlined mi">library_books</span>Reading</button>
+    <button class="tnav" data-panel="worldclock"><span class="material-symbols-outlined mi">public</span>Clock</button>
+    <button class="tnav" data-panel="journal"><span class="material-symbols-outlined mi">edit_note</span>Journal</button>
+    <button class="tnav" data-panel="passgen"><span class="material-symbols-outlined mi">password</span>PassGen</button>
+    <button class="tnav" data-panel="projects"><span class="material-symbols-outlined mi">folder_open</span>Projects</button>
+    <button class="tnav" data-panel="history"><span class="material-symbols-outlined mi">history</span>History</button>
+    <button class="tnav" data-panel="bookmarks"><span class="material-symbols-outlined mi">bookmarks</span>Bookmarks</button>
+    <button class="tnav" data-panel="settings"><span class="material-symbols-outlined mi">settings</span>Settings</button>
+    <button class="tnav" data-panel="calc"><span class="material-symbols-outlined mi">calculate</span>Calculator</button>
+    <button class="tnav" data-panel="unit"><span class="material-symbols-outlined mi">straighten</span>Units</button>
+    <button class="tnav" data-panel="kanban"><span class="material-symbols-outlined mi">view_kanban</span>Kanban</button>
+  </div>
+  <div id="topbar-right">
+    <div id="tab-count-badge" style="display:none;font-size:10px;font-weight:700;color:#c4b5fd;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.2);padding:2px 8px;border-radius:9999px"></div>
+    <div id="next-meeting-badge" style="display:none;font-size:10px;font-weight:700;color:#86efac;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);padding:2px 8px;border-radius:9999px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+    <div id="weather">
+      <span id="w-icon" class="material-symbols-outlined mi" style="font-size:14px;color:#93c5fd">partly_cloudy_day</span>
+      <span id="w-temp" style="font-weight:600;font-size:12px;color:#e4e4e7">--°</span>
+      <span id="w-city" style="font-size:10px;color:#52525b"></span>
+    </div>
+    <button class="btn btn-g" id="btn-cmd" style="padding:5px 10px;font-size:11px;gap:5px">
+      <span class="material-symbols-outlined mi" style="font-size:14px">search</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+    <button class="btn btn-g" id="btn-claude" style="padding:5px 10px;font-size:11px" title="AI Sidebar (Alt+C)">
+      <span class="material-symbols-outlined mi" style="font-size:14px">auto_awesome</span>
+    </button>
+    <button class="btn btn-g" id="btn-focus-mode" style="padding:5px 10px;font-size:11px" title="Focus Mode">
+      <span class="material-symbols-outlined mi" style="font-size:14px">fullscreen</span>Focus
+    </button>
+  </div>
+</div>
+
+<!-- App Body -->
+<div id="app-body">
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <button id="sidebar-toggle" style="background:transparent;border:none">
+      <span class="material-symbols-outlined mi" style="font-size:18px">menu</span>
+    </button>
+    <div class="sbi active" data-nav="home"><span class="material-symbols-outlined mi">home</span><span class="sbi-label">Home</span></div>
+    <div class="sbi" data-nav="reading"><span class="material-symbols-outlined mi">import_contacts</span><span class="sbi-label">Reading List</span></div>
+    <div class="sbi" data-panel="history"><span class="material-symbols-outlined mi">history</span><span class="sbi-label">History</span></div>
+    <div class="sbi" data-panel="bookmarks"><span class="material-symbols-outlined mi">bookmark</span><span class="sbi-label">Bookmarks</span></div>
+    <div class="sbi" data-nav="downloads"><span class="material-symbols-outlined mi">download</span><span class="sbi-label">Downloads</span></div>
+    <div style="flex:1"></div>
+    <div class="sbi" data-nav="chrome-settings"><span class="material-symbols-outlined mi">settings</span><span class="sbi-label">Chrome Settings</span></div>
+  </div>
+
+  <!-- Content -->
+  <div id="content">
+
+    <!-- ══ HOME ══ -->
+    <div id="panel-home" class="panel active">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+
+        <!-- Clock + Search -->
+        <section class="fi d1" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:4px">
+          <!-- Greeting -->
+          <div id="greeting" style="text-align:center;margin-bottom:4px">
+            <p id="greeting-msg" style="font-family:Manrope;font-size:18px;font-weight:700;color:#a78bfa;margin:0"></p>
+          </div>
+          <div style="text-align:center;user-select:none">
+            <div id="clock" style="font-family:Manrope;font-size:64px;font-weight:800;letter-spacing:-4px;line-height:1;color:#f4f4f5">--:--</div>
+            <div id="date" style="font-size:11px;color:#52525b;letter-spacing:.18em;text-transform:uppercase;margin-top:4px"></div>
+          </div>
+          <div class="search-wrap">
+            <span class="material-symbols-outlined mi" style="position:absolute;left:17px;top:50%;transform:translateY(-50%);color:#52525b;pointer-events:none;font-size:18px">search</span>
+            <input id="search-input" type="text" placeholder='Search or type a URL  ·  press "/" to focus' autocomplete="off"/>
+            <div id="search-suggestions" style="position:absolute;top:100%;left:0;right:0;margin-top:6px;background:#1a1820;border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;display:none;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:999"></div>
+            <div style="position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:2px">
+              <button id="btn-mic" class="btn btn-g" style="padding:5px;border-radius:50%"><span class="material-symbols-outlined mi" style="font-size:15px">mic</span></button>
+              <button id="btn-imgs" class="btn btn-g" style="padding:5px;border-radius:50%"><span class="material-symbols-outlined mi" style="font-size:15px">image_search</span></button>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-g eng" data-url="https://www.google.com/search?q=" style="font-size:11px;padding:4px 12px">Google</button>
+            <button class="btn btn-g eng" data-url="https://duckduckgo.com/?q=" style="font-size:11px;padding:4px 12px">DuckDuckGo</button>
+            <button class="btn btn-g eng" data-url="https://www.bing.com/search?q=" style="font-size:11px;padding:4px 12px">Bing</button>
+          </div>
+          <!-- Quick Timer -->
+          <div id="quick-timer" style="width:100%;max-width:400px;padding:8px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px"></div>
+          <div id="sc-wrap" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;max-width:640px;max-height:200px;overflow-y:auto;padding:4px 8px;scrollbar-width:thin;scrollbar-color:#2a2830 transparent"></div>
+          <!-- Crypto ticker -->
+          <div id="crypto-ticker" style="display:flex;flex-wrap:wrap;justify-content:center;gap:7px;min-height:28px"></div>
+        </section>
+
+        <!-- Weather detail -->
+        <div class="fi d2" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 18px;cursor:default">
+          <p style="font-family:Manrope,sans-serif;font-size:12px;font-weight:700;color:#d4d4d8;margin:0 0 12px">Weather Forecast</p>
+          <div id="weather-detail"><p style="font-size:12px;color:#52525b">Allow location access to see forecast.</p></div>
+        </div>
+
+        <!-- Daily Quote -->
+        <div id="daily-quote" class="fi d2" style="background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.12);border-radius:12px;cursor:default"></div>
+
+        <!-- Daily Affirmation + Productivity Score -->
+        <div class="fi d2 g2">
+          <div id="daily-affirmation" style="background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.15);border-radius:12px;padding:14px 18px;cursor:default">
+            <p style="font-size:10px;color:#6ee7b7;text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px">Daily Affirmation</p>
+            <p style="font-size:13px;color:#d4d4d8;margin:0;line-height:1.6;font-style:italic">Loading…</p>
+          </div>
+          <div id="productivity-score" style="background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.15);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:default">
+            <svg width="56" height="56" viewBox="0 0 56 56" id="prod-svg">
+              <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
+              <circle cx="28" cy="28" r="24" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" id="prod-arc" transform="rotate(-90 28 28)"/>
+            </svg>
+            <div>
+              <p style="font-family:Manrope;font-size:22px;font-weight:800;color:#93c5fd;margin:0;line-height:1" id="prod-score-val">—</p>
+              <p style="font-size:11px;color:#52525b;margin:3px 0 0">Productivity Score</p>
+              <p style="font-size:10px;color:#3a3840;margin:2px 0 0" id="prod-score-detail">habits + journal + pomodoro</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fi d2 g2">
+          <!-- Recent tabs -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <p class="sec" style="margin:0">Recently Closed</p>
+              <button class="btn btn-g" id="btn-history" style="font-size:11px;padding:4px 10px">All History →</button>
+            </div>
+            <div id="recent-tabs" style="display:flex;flex-direction:column;gap:6px">
+              <div class="sk" style="height:46px"></div><div class="sk" style="height:46px"></div><div class="sk" style="height:46px"></div>
+            </div>
+          </div>
+          <!-- Featured news -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <p class="sec" style="margin:0">Top Story</p>
+              <span style="font-size:9px;color:#3a3840;letter-spacing:.1em;text-transform:uppercase">Hacker News</span>
+            </div>
+            <div id="news-feat" class="sk" style="height:170px;border-radius:12px"></div>
+          </div>
+        </div>
+
+        <!-- More news -->
+        <div class="fi d3">
+          <p class="sec">More Stories</p>
+          <div id="news-more" class="g3">
+            <div class="sk" style="height:90px"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:90px"></div>
+            <div class="sk" style="height:90px"></div><div class="sk" style="height:90px"></div>
+          </div>
+        </div>
+
+        <!-- Ad blocker -->
+        <div class="fi d4" style="background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.18);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(124,58,237,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <span class="material-symbols-outlined mi" style="color:#a78bfa;font-size:18px">shield</span>
+            </div>
+            <div>
+              <p style="font-family:Manrope;font-size:12px;font-weight:700;color:#d4d4d8;margin:0">Ad Blocker</p>
+              <p id="ab-status" style="font-size:11px;color:#7c3aed;margin:2px 0 0">Loading…</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px">
+            <div style="text-align:center"><p id="ab-count" style="font-family:Manrope;font-size:20px;font-weight:800;color:#c4b5fd;margin:0;line-height:1">0</p><p style="font-size:9px;color:#52525b;text-transform:uppercase;margin:2px 0 0">Blocked</p></div>
+            <div style="text-align:center"><p id="ab-whitelist-count" style="font-family:Manrope;font-size:20px;font-weight:800;color:#fde047;margin:0;line-height:1">0</p><p style="font-size:9px;color:#52525b;text-transform:uppercase;margin:2px 0 0">Allowed</p></div><div style="text-align:center"><p id="ab-mb" style="font-family:Manrope;font-size:20px;font-weight:800;color:#86efac;margin:0;line-height:1">0</p><p style="font-size:9px;color:#52525b;text-transform:uppercase;margin:2px 0 0">MB Saved</p></div>
+            <label class="tog"><input type="checkbox" id="tog-ads" checked/><div class="tog-t"></div><div class="tog-k"></div></label><button class="btn btn-g" id="btn-ab-settings" style="font-size:11px;padding:5px 10px;gap:4px"><span class="material-symbols-outlined mi" style="font-size:13px">tune</span>Settings</button>
+          </div>
+        </div>
+
+  
+      <!-- Crypto + Calendar row -->
+      <div class="fi d5 g2">
+        <div class="card" style="padding:16px;cursor:default">
+          <p class="sec">💰 Crypto Prices</p>
+          <div id="crypto-ticker-card" style="display:flex;flex-direction:column;gap:7px">
+            <div class="sk" style="height:36px"></div>
+            <div class="sk" style="height:36px"></div>
+            <div class="sk" style="height:36px"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px;cursor:default">
+          <p class="sec">📅 This Week</p>
+          <div id="calendar-widget"></div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+
+    <!-- ══ DEV TOOLS ══ -->
+    <div id="panel-dev" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+        <h2 class="sec fi d1" style="font-size:16px;margin:0">🛠 Dev Tools</h2>
+
+        <!-- Localhost ports + Package lookup -->
+        <div class="g2 fi d1">
+          <!-- Port Dashboard -->
+          <div class="card" style="padding:18px;cursor:default">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <p class="sec" style="margin:0">Localhost Ports</p>
+              <button class="btn btn-p" id="btn-scan-ports" style="font-size:11px;padding:5px 12px">🔍 Scan</button>
+            </div>
+            <div id="ports-list" style="display:flex;flex-direction:column;gap:7px">
+              <p style="font-size:12px;color:#52525b">Click Scan to check common dev ports.</p>
+            </div>
+          </div>
+          <!-- Package Lookup -->
+          <div class="card" style="padding:18px;cursor:default">
+            <p class="sec">Package Lookup</p>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <select id="pkg-type" style="width:90px"><option value="npm">npm</option><option value="pip">PyPI</option></select>
+              <input type="text" id="pkg-name" placeholder="e.g. axios" style="flex:1"/>
+              <button class="btn btn-p" id="btn-pkg-search" style="font-size:11px;padding:5px 12px">Search</button>
+            </div>
+            <div id="pkg-result" style="font-size:12px;color:#52525b">Search for a package above.</div>
+          </div>
+        </div>
+
+        <!-- Snippet Vault -->
+        <div class="card fi d2" style="padding:18px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Code Snippet Vault</p>
+            <button class="btn btn-p" id="btn-add-snippet" style="font-size:11px;padding:5px 12px">+ Add Snippet</button>
+          </div>
+          <div id="snippets-list" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+
+        <!-- Meeting / Standup Notes -->
+        <div class="card fi d2" style="padding:18px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">📋 Meeting / Standup Notes</p>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-g" id="btn-standup-today" style="font-size:10px;padding:3px 8px">Today</button>
+              <button class="btn btn-g" id="btn-standup-new" style="font-size:10px;padding:3px 8px">+ New</button>
+            </div>
+          </div>
+          <div id="standup-notes" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+
+        <!-- Dev Commands Reference -->
+        <div class="card fi d3" style="padding:18px;cursor:default;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <p class="sec" style="margin:0">⌨️ Dev Commands Reference</p>
+            <p style="font-size:11px;color:#52525b;margin:2px 0 0">Quick access to common CLI commands</p>
+          </div>
+          <button class="btn btn-p" id="btn-devref-open" style="font-size:11px;padding:6px 14px">Open</button>
+        </div>
+
+        <!-- Clipboard History -->
+        <div class="card fi d3" style="padding:18px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Clipboard History</p>
+            <button class="btn btn-s" id="btn-clip-clear" style="font-size:11px;padding:5px 12px">Clear All</button>
+          </div>
+          <div id="clipboard-list" style="display:flex;flex-direction:column;gap:6px"></div>
+          <p style="font-size:11px;color:#3a3840;margin:10px 0 0">Items saved when you use Ctrl+C on any page. Last 20 kept.</p>
+        </div>
+
+        <!-- Website Uptime Tracker -->
+        <div class="card fi d3" style="padding:18px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Website Uptime Tracker</p>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <input type="text" id="website-name" placeholder="Site name (optional)" style="width:140px"/>
+            <input type="text" id="website-url" placeholder="e.g. https://example.com" style="flex:1"/>
+            <button class="btn btn-p" id="btn-add-website" style="font-size:11px;padding:5px 12px">+ Add</button>
+          </div>
+          <div id="websites-list" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+
+        <!-- Dev Utilities: 3 tools -->
+        <div class="g3 fi d4">
+          <!-- JSON Formatter -->
+          <div class="card" style="padding:16px;cursor:default;grid-column:span 2">
+            <p class="sec">JSON Formatter & Query</p>
+            <textarea id="json-input" style="width:100%;height:100px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12px" placeholder='Paste JSON here…'></textarea>
+            <div style="display:flex;gap:8px;margin:8px 0">
+              <button class="btn btn-p" id="btn-json-fmt" style="font-size:11px;padding:5px 12px">Format</button>
+              <button class="btn btn-s" id="btn-json-min" style="font-size:11px;padding:5px 12px">Minify</button>
+              <input type="text" id="json-query" placeholder="JMESPath query…" style="flex:1;font-size:12px"/>
+              <button class="btn btn-s" id="btn-json-query" style="font-size:11px;padding:5px 12px">Query</button>
+            </div>
+            <div id="json-output" class="code-block" style="min-height:60px;color:#86efac;display:none"></div>
+          </div>
+          <!-- Cron Builder -->
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">Cron Expression</p>
+            <input type="text" id="cron-input" placeholder="*/5 * * * *" style="width:100%;font-family:'JetBrains Mono',monospace;font-size:13px;margin-bottom:8px"/>
+            <button class="btn btn-p" id="btn-cron" style="font-size:11px;padding:5px 12px;width:100%;justify-content:center">Explain</button>
+            <p id="cron-result" style="font-size:12px;color:#a78bfa;margin:10px 0 0;line-height:1.5"></p>
+          </div>
+        </div>
+
+        <!-- Encoders / Decoders -->
+        <div class="card fi d5" style="padding:18px;cursor:default">
+          <p class="sec">Encode / Decode</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <button class="btn btn-g enc-btn active" data-mode="base64e" style="font-size:11px;padding:4px 10px">Base64 Encode</button>
+            <button class="btn btn-g enc-btn" data-mode="base64d" style="font-size:11px;padding:4px 10px">Base64 Decode</button>
+            <button class="btn btn-g enc-btn" data-mode="urle"    style="font-size:11px;padding:4px 10px">URL Encode</button>
+            <button class="btn btn-g enc-btn" data-mode="urld"    style="font-size:11px;padding:4px 10px">URL Decode</button>
+            <button class="btn btn-g enc-btn" data-mode="jwt"     style="font-size:11px;padding:4px 10px">JWT Decode</button>
+            <button class="btn btn-g enc-btn" data-mode="hash"    style="font-size:11px;padding:4px 10px">SHA-256 Hash</button>
+          </div>
+          <div style="display:flex;gap:10px">
+            <textarea id="enc-input"  style="flex:1;height:80px;resize:none;font-family:'JetBrains Mono',monospace;font-size:12px" placeholder="Input…"></textarea>
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:6px">
+              <button class="btn btn-p" id="btn-enc-go" style="font-size:11px;padding:5px 12px">Convert →</button>
+              <button class="btn btn-s" id="btn-enc-copy" style="font-size:11px;padding:5px 10px">Copy</button>
+            </div>
+            <textarea id="enc-output" style="flex:1;height:80px;resize:none;font-family:'JetBrains Mono',monospace;font-size:12px;color:#86efac" placeholder="Output…" readonly></textarea>
+          </div>
+        </div>
+
+        <!-- DNS + Regex -->
+        <div class="g2 fi d6">
+          <!-- DNS Lookup -->
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">DNS Lookup</p>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <input type="text" id="dns-input" placeholder="example.com" style="flex:1"/>
+              <button class="btn btn-p" id="btn-dns" style="font-size:11px;padding:5px 12px">Lookup</button>
+            </div>
+            <div id="dns-result" style="font-size:12px;color:#52525b"></div>
+          </div>
+          <!-- Regex Builder -->
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">AI Regex Builder</p>
+            <textarea id="regex-desc" style="width:100%;height:60px;resize:none;font-size:12px;margin-bottom:8px" placeholder="Describe what you want to match…e.g. email addresses"></textarea>
+            <button class="btn btn-p" id="btn-regex" style="font-size:11px;padding:5px 12px;width:100%;justify-content:center">✨ Generate Regex</button>
+            <div id="regex-result" style="margin-top:10px;display:none">
+              <div id="regex-pattern" class="code-block" style="color:#a78bfa;margin-bottom:6px"></div>
+              <p id="regex-explain" style="font-size:12px;color:#71717a;margin:0;line-height:1.5"></p>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <input type="text" id="regex-test" placeholder="Test string…" style="flex:1;font-size:12px"/>
+                <button class="btn btn-s" id="btn-regex-test" style="font-size:11px;padding:5px 10px">Test</button>
+              </div>
+              <p id="regex-test-result" style="font-size:12px;margin:6px 0 0"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Color Picker / Converter -->
+        <div class="g2 fi d6">
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">🎨 Color Converter</p>
+            <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+              <input type="color" id="color-swatch" value="#7c3aed" style="width:44px;height:36px"/>
+              <input type="text" id="color-input" value="#7c3aed" placeholder="#hex or rgb()" style="flex:1;font-family:'JetBrains Mono',monospace;font-size:12px"/>
+              <button class="btn btn-p" id="btn-color-parse" style="font-size:11px;padding:5px 10px">Parse</button>
+            </div>
+            <div id="color-output" style="display:flex;flex-direction:column;gap:5px"></div>
+          </div>
+          <!-- UUID Generator -->
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">🆔 UUID Generator</p>
+            <div id="uuid-output" class="code-block" style="color:#a78bfa;margin-bottom:8px;min-height:24px;cursor:pointer" title="Click to copy"></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="uuid-count" style="font-size:11px;width:80px"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select>
+              <button class="btn btn-p" id="btn-uuid-gen" style="font-size:11px;flex:1;justify-content:center">Generate</button>
+              <button class="btn btn-s" id="btn-uuid-copy" style="font-size:11px">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timestamp Converter + Lorem Ipsum -->
+        <div class="g2 fi d6">
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">⏱ Timestamp Converter</p>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <input type="number" id="ts-unix" placeholder="Unix timestamp" style="flex:1;font-family:'JetBrains Mono',monospace;font-size:12px"/>
+              <button class="btn btn-p" id="btn-ts-to-date" style="font-size:11px">→ Date</button>
+              <button class="btn btn-g" id="btn-ts-now" style="font-size:11px">Now</button>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <input type="datetime-local" id="ts-date" style="flex:1;font-size:12px"/>
+              <button class="btn btn-p" id="btn-date-to-ts" style="font-size:11px">→ Unix</button>
+            </div>
+            <div id="ts-result" style="font-size:11px;color:#86efac;font-family:'JetBrains Mono',monospace;min-height:16px"></div>
+          </div>
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">📄 Lorem Ipsum</p>
+            <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+              <select id="lorem-type" style="font-size:11px"><option value="words">Words</option><option value="sentences">Sentences</option><option value="paragraphs">Paragraphs</option></select>
+              <input type="number" id="lorem-count" value="5" min="1" max="50" style="width:60px;font-size:12px"/>
+              <button class="btn btn-p" id="btn-lorem-gen" style="font-size:11px">Generate</button>
+            </div>
+            <textarea id="lorem-output" readonly style="width:100%;height:80px;resize:none;font-size:11px;color:#a1a1aa;line-height:1.5"></textarea>
+            <button class="btn btn-s" id="btn-lorem-copy" style="font-size:10px;padding:3px 10px;margin-top:6px">Copy</button>
+          </div>
+        </div>
+
+        <!-- QR Code + Diff Viewer -->
+        <div class="g2 fi d6">
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">📱 QR Code Generator</p>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <input type="text" id="qr-input" placeholder="URL or text…" style="flex:1;font-size:12px"/>
+              <button class="btn btn-p" id="btn-qr-gen" style="font-size:11px">Generate</button>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+              <canvas id="qr-canvas" width="160" height="160" style="border-radius:8px;display:none"></canvas>
+              <div style="display:flex;gap:6px" id="qr-actions" style="display:none">
+                <button class="btn btn-s" id="btn-qr-copy" style="font-size:10px;padding:3px 10px;display:none">Copy</button>
+                <button class="btn btn-s" id="btn-qr-download" style="font-size:10px;padding:3px 10px;display:none">Download</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">🔍 Diff Viewer</p>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <textarea id="diff-a" placeholder="Text A…" style="flex:1;height:70px;resize:none;font-size:11px;font-family:'JetBrains Mono',monospace"></textarea>
+              <textarea id="diff-b" placeholder="Text B…" style="flex:1;height:70px;resize:none;font-size:11px;font-family:'JetBrains Mono',monospace"></textarea>
+            </div>
+            <button class="btn btn-p" id="btn-diff" style="font-size:11px;width:100%;justify-content:center;margin-bottom:8px">Compare</button>
+            <div id="diff-output" style="font-size:11px;font-family:'JetBrains Mono',monospace;max-height:100px;overflow-y:auto;line-height:1.5"></div>
+          </div>
+        </div>
+
+        <!-- HTTP Status Codes Reference -->
+        <div class="card fi d6" style="padding:16px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <p class="sec" style="margin:0">📖 HTTP Status Codes</p>
+            <input type="text" id="http-codes-search" placeholder="Search codes…" style="font-size:11px;width:150px"/>
+          </div>
+          <div id="http-codes-list" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto"></div>
+        </div>
+
+        <!-- Network Inspector -->
+        <div class="card fi d6" style="padding:18px;cursor:default" id="net-inspector">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <p class="sec" style="margin:0">Network Request Inspector</p>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="text" id="net-filter" placeholder="Filter by URL…" style="width:180px;font-size:11px;padding:5px 10px;font-family:'JetBrains Mono',monospace"/>
+              <button class="btn btn-s" id="btn-net-refresh" style="font-size:11px;padding:4px 10px">Refresh</button>
+              <button class="btn btn-s" id="btn-net-auto" style="font-size:11px;padding:4px 10px">Auto</button>
+              <button class="btn btn-s" id="btn-net-clear" style="font-size:11px;padding:4px 10px">Clear</button>
+              <button class="btn btn-s" id="btn-net-copy" style="font-size:11px;padding:4px 10px">Copy</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#52525b;margin:0 0 10px">Captures fetch/XHR requests from pages you visit. Requires browsing activity.</p>
+          <div id="net-log" style="max-height:220px;overflow-y:auto">
+            <p style="font-size:12px;color:#52525b">No requests captured yet.</p>
+          </div>
+          <div id="net-detail" style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a78bfa;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:10px;max-height:100px;overflow-y:auto;display:none;white-space:pre-wrap"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ FOCUS ══ -->
+    <div id="panel-focus" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <div class="g2 fi d1">
+          <!-- Pomodoro -->
+          <div class="card" style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:default">
+            <p class="sec" style="margin:0;align-self:flex-start">Pomodoro Timer</p>
+            <div style="position:relative;width:120px;height:120px">
+              <svg id="pomo-svg" width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="7"/>
+                <circle id="pomo-arc" cx="60" cy="60" r="55" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-dasharray="345.58" stroke-dashoffset="345.58"/>
+              </svg>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span id="pomo-time" style="font-family:Manrope;font-size:24px;font-weight:800;color:#f4f4f5;line-height:1">25:00</span>
+                <span id="pomo-lbl" style="font-size:10px;color:#52525b;text-transform:uppercase;margin-top:3px">Ready</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
+              <select id="pomo-dur" style="font-size:12px"><option value="25">25 min</option><option value="45">45 min</option><option value="15">15 min</option><option value="5">5 min</option></select>
+              <button class="btn btn-p" id="btn-pomo" style="font-size:12px;padding:7px 14px">▶ Start</button>
+              <button class="btn btn-s" id="btn-pomo-reset" style="font-size:12px;padding:7px 10px">↺</button>
+            </div>
+          </div>
+          <!-- Focus mode -->
+          <div class="card" style="padding:20px;cursor:default">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <p class="sec" style="margin:0">Focus Mode</p>
+              <label class="tog"><input type="checkbox" id="tog-focus"/><div class="tog-t"></div><div class="tog-k"></div></label>
+            </div>
+            <p style="font-size:12px;color:#52525b;margin:0 0 10px">Block distracting sites while you work.</p>
+            <textarea id="focus-sites" style="width:100%;height:72px;resize:none;font-size:12px;font-family:'JetBrains Mono',monospace" placeholder="twitter.com&#10;reddit.com&#10;youtube.com"></textarea>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+              <label style="font-size:12px;color:#71717a;flex-shrink:0">Duration:</label>
+              <select id="focus-dur" style="flex:1;font-size:12px"><option value="0">Until I turn off</option><option value="25">25 min</option><option value="60">1 hr</option><option value="120">2 hr</option><option value="480">8 hr</option></select>
+            </div>
+            <p id="focus-status" style="font-size:11px;color:#52525b;margin:10px 0 0">Off</p>
+          </div>
+        </div>
+        <!-- Goals -->
+        <div class="card fi d2" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Daily Goals</p>
+            <span id="goals-pct" style="font-size:12px;color:#52525b">0 / 0</span>
+          </div>
+          <div id="goals-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <button class="btn btn-s" id="btn-add-goal" style="margin-top:12px;font-size:12px"><span class="material-symbols-outlined mi" style="font-size:14px">add</span>Add Goal</button>
+        </div>
+        <!-- Habits -->
+        <div class="card fi d3" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Habit Tracker</p>
+            <button class="btn btn-s" id="btn-add-habit" style="font-size:12px">+ Add</button>
+          </div>
+          <div id="habits-list" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <!-- Sounds -->
+        <div class="card fi d4" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Ambient Sounds</p>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:11px;color:#52525b">Vol</span>
+              <input type="range" id="vol" min="0" max="1" step="0.05" value="0.5" style="width:80px"/>
+            </div>
+          </div>
+          <div class="g4">
+            <button class="snd" data-sound="white"><span class="em">🌬️</span><span class="slb">White Noise</span></button>
+            <button class="snd" data-sound="brown"><span class="em">🌊</span><span class="slb">Brown Noise</span></button>
+            <button class="snd" data-sound="rain"><span class="em">🌧️</span><span class="slb">Rain</span></button>
+            <button class="snd" data-sound="forest"><span class="em">🌲</span><span class="slb">Forest</span></button>
+          </div>
+          <!-- Custom Background Music -->
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <p class="sec" style="margin:0">🎵 Custom Background Music</p>
+              <label class="btn btn-s" style="font-size:10px;padding:4px 10px;cursor:pointer">
+                <span class="material-symbols-outlined mi" style="font-size:13px">upload_file</span> Upload
+                <input type="file" id="music-upload" accept="audio/*" style="display:none" multiple/>
+              </label>
+            </div>
+            <p style="font-size:10px;color:#3a3840;margin:0 0 10px">Upload MP3, WAV, OGG, or M4A files. Stored locally in your browser.</p>
+            <div id="custom-music-list" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto">
+              <p style="font-size:11px;color:#3a3840">No custom tracks yet. Upload audio files to get started.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GITHUB ══ -->
+    <div id="panel-github" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">GitHub Dashboard</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="password" id="gh-token-input" placeholder="GitHub token (ghp_…)" style="width:220px;font-size:12px"/>
+            <button class="btn btn-p" id="btn-gh-connect" style="font-size:12px">Connect</button>
+          </div>
+        </div>
+        <p id="gh-status" style="font-size:12px;color:#52525b;margin:0"></p>
+
+        <!-- Contribution graph -->
+        <div class="card fi d2" style="padding:18px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Contributions</p>
+            <span id="gh-contrib-total" style="font-size:12px;color:#52525b"></span>
+          </div>
+          <div id="gh-contrib-graph" style="overflow-x:auto">
+            <p style="font-size:12px;color:#52525b">Connect GitHub to see your contribution graph.</p>
+          </div>
+        </div>
+
+        <div class="g2 fi d3">
+          <!-- Open PRs -->
+          <div class="card" style="padding:18px;cursor:default">
+            <p class="sec">Open Pull Requests</p>
+            <div id="gh-prs" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">Connect GitHub to see your PRs.</p>
+            </div>
+          </div>
+          <!-- Recent commits -->
+          <div class="card" style="padding:18px;cursor:default">
+            <p class="sec">Recent Commits</p>
+            <div id="gh-commits" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">Connect GitHub to see recent commits.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issues + Notifications -->
+        <div class="g2 fi d4">
+          <div class="card" style="padding:18px;cursor:default">
+            <p class="sec">Open Issues</p>
+            <div id="gh-issues"><p style="font-size:12px;color:#52525b">Connect GitHub to see your issues.</p></div>
+          </div>
+          <div class="card" style="padding:18px;cursor:default">
+            <p class="sec">Notifications</p>
+            <div id="gh-notifications"><p style="font-size:12px;color:#52525b">Connect GitHub to see notifications.</p></div>
+          </div>
+        </div>
+
+        <!-- Repo monitor -->
+        <div class="card fi d4" style="padding:18px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Repo Monitor</p>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="gh-repo-input" placeholder="owner/repo" style="width:180px;font-size:12px;font-family:'JetBrains Mono',monospace"/>
+              <button class="btn btn-p" id="btn-gh-repo" style="font-size:12px">Add</button>
+            </div>
+          </div>
+          <div id="gh-repos-list" style="display:flex;flex-direction:column;gap:10px">
+            <p style="font-size:12px;color:#52525b">Add repos to monitor their stars, issues, and CI status.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ STATS ══ -->
+    <div id="panel-stats" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <div class="g3 fi d1">
+          <div style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:16px;text-align:center">
+            <p id="s-blocked" style="font-family:Manrope;font-size:28px;font-weight:800;color:#c4b5fd;margin:0;line-height:1">0</p>
+            <p style="font-size:11px;color:#71717a;margin:4px 0 0;text-transform:uppercase;letter-spacing:.07em">Ads Blocked</p>
+          </div>
+          <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:12px;padding:16px;text-align:center">
+            <p id="s-mb" style="font-family:Manrope;font-size:28px;font-weight:800;color:#86efac;margin:0;line-height:1">0</p>
+            <p style="font-size:11px;color:#71717a;margin:4px 0 0;text-transform:uppercase;letter-spacing:.07em">MB Saved</p>
+          </div>
+          <div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:12px;padding:16px;text-align:center">
+            <p id="s-time" style="font-family:Manrope;font-size:28px;font-weight:800;color:#93c5fd;margin:0;line-height:1">0h</p>
+            <p style="font-size:11px;color:#71717a;margin:4px 0 0;text-transform:uppercase;letter-spacing:.07em">Screen Time Today</p>
+          </div>
+        </div>
+        <div class="card fi d2" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <p class="sec" style="margin:0">Screen Time</p>
+            <button class="btn btn-d" id="btn-reset-stats" style="font-size:11px;padding:5px 12px">Reset All</button>
+          </div>
+          <div id="st-list" style="display:flex;flex-direction:column;gap:10px"><div class="sk" style="height:24px"></div><div class="sk" style="height:24px"></div><div class="sk" style="height:24px"></div></div>
+        </div>
+
+        <!-- 7-day chart -->
+        <div class="card fi d2" style="padding:20px;cursor:default">
+          <p class="sec">7-Day Browsing Activity</p>
+          <div id="analytics-chart" style="min-height:90px"><p style="color:#52525b;font-size:12px">Loading chart…</p></div>
+        </div>
+
+        <div class="card fi d3" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">Daily Digest</p>
+            <button class="btn btn-p" id="btn-digest" style="font-size:12px">✨ Generate</button>
+          </div>
+          <p id="digest-text" style="font-size:13px;color:#71717a;line-height:1.7;margin:0">Add an AI provider key in Settings to generate personalized daily digests.</p>
+        </div>
+        <!-- System Info -->
+        <div class="card fi d4" style="padding:20px;cursor:default">
+          <p class="sec">System Info</p>
+          <div id="sys-info"><p style="color:#52525b;font-size:12px">Loading…</p></div>
+        </div>
+
+        <!-- Weekly Report -->
+        <div class="card fi d4" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">📋 Weekly Productivity Report</p>
+            <button class="btn btn-s" id="btn-weekly-report" style="font-size:11px;padding:5px 10px">Generate</button>
+          </div>
+          <div id="weekly-report" style="font-size:12px;color:#52525b;line-height:1.6">Click Generate to see this week's summary.</div>
+        </div>
+
+
+        <!-- Weather Forecast -->
+        <div class="card" style="padding:20px;cursor:default">
+          <p class="sec">🌤 4-Day Forecast</p>
+          <div id="weather-forecast"><p style="font-size:12px;color:#52525b">Grant location permission on home tab.</p></div>
+        </div>
+        <!-- Currency Rates -->
+        <div class="card" style="padding:20px;cursor:default">
+          <p class="sec">💱 Exchange Rates (vs USD)</p>
+          <div id="currency-rates"><div class="sk" style="height:80px"></div></div>
+        </div>
+
+        <div class="card fi d5" style="padding:20px;cursor:default">
+          <p class="sec">Password Breach Checker</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 12px">k-anonymity — only first 5 chars of SHA-1 hash are sent. Your password never leaves your device.</p>
+          <div style="display:flex;gap:10px">
+            <input type="password" id="pw-input" placeholder="Enter password to check…" style="flex:1"/>
+            <button class="btn btn-p" id="btn-pw" style="font-size:12px">Check</button>
+          </div>
+          <p id="pw-result" style="font-size:13px;margin:10px 0 0;display:none"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ NOTES PRO ══ -->
+    <div id="panel-notes-pro" class="panel">
+      <div style="max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📝 Notes Vault</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="notes-search" placeholder="Search notes…" style="width:200px;font-size:12px"/>
+            <button class="btn btn-p" id="btn-note-new" style="font-size:12px">+ New Note</button>
+          </div>
+        </div>
+        <div class="g2 fi d2">
+          <!-- Notes list -->
+          <div class="card" style="padding:16px;cursor:default;max-height:70vh;overflow-y:auto">
+            <div id="notes-list" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">No notes yet. Create your first note!</p>
+            </div>
+          </div>
+          <!-- Note editor -->
+          <div class="card" style="padding:16px;cursor:default;display:flex;flex-direction:column;gap:10px">
+            <input type="text" id="note-title" placeholder="Note title…" style="width:100%;font-size:14px;font-weight:600"/>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-g" onclick="insertMarkdown('**', '**')" style="font-size:11px"><b>B</b></button>
+              <button class="btn btn-g" onclick="insertMarkdown('*', '*')" style="font-size:11px"><i>I</i></button>
+              <button class="btn btn-g" onclick="insertMarkdown('`', '`')" style="font-size:11px">Code</button>
+              <button class="btn btn-g" onclick="insertMarkdown('# ', '')" style="font-size:11px">H1</button>
+              <button class="btn btn-g" onclick="insertMarkdown('## ', '')" style="font-size:11px">H2</button>
+              <button class="btn btn-g" onclick="insertMarkdown('- ', '')" style="font-size:11px">List</button>
+              <button class="btn btn-g" onclick="insertMarkdown('[', '](url)')" style="font-size:11px">Link</button>
+            </div>
+            <textarea id="note-content" placeholder="Write in Markdown…" style="width:100%;flex:1;min-height:300px;resize:none;font-size:13px;line-height:1.7;font-family:'JetBrains Mono',monospace"></textarea>
+            <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span id="note-status" style="font-size:10px;color:#52525b"></span>
+                <span id="note-word-count" style="font-size:10px;color:#3a3840"></span>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-g" id="btn-note-export" style="font-size:11px" title="Export as .md">Export</button>
+                <button class="btn btn-s" id="btn-note-preview" style="font-size:11px">Preview</button>
+                <button class="btn btn-p" id="btn-note-save" style="font-size:11px">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Preview modal -->
+        <div id="note-preview" class="card" style="padding:20px;display:none;cursor:default">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <p class="sec" style="margin:0">Preview</p>
+            <button class="btn btn-g" onclick="$('note-preview').style.display='none'" style="font-size:11px">Close</button>
+          </div>
+          <div id="note-preview-content" style="line-height:1.8;color:#d4d4d8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ EXPENSES ══ -->
+    <div id="panel-expenses" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">💰 Expense Tracker</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="expenses-total" style="font-size:14px;font-weight:700;color:#86efac">$0.00</span>
+            <button class="btn btn-s" id="btn-expenses-csv" style="font-size:11px">📤 CSV</button>
+            <button class="btn btn-p" id="btn-expense-add" style="font-size:12px">+ Add Expense</button>
+          </div>
+        </div>
+        <!-- Add expense form -->
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+            <div style="flex:2;min-width:150px">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Description</label>
+              <input type="text" id="expense-desc" placeholder="What was it for?" style="width:100%;font-size:12px"/>
+            </div>
+            <div style="flex:1;min-width:80px">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Amount ($)</label>
+              <input type="number" id="expense-amount" placeholder="0.00" step="0.01" min="0" style="width:100%;font-size:12px"/>
+            </div>
+            <div style="flex:1;min-width:100px">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Category</label>
+              <select id="expense-category" style="width:100%;font-size:12px">
+                <option value="food">🍔 Food</option>
+                <option value="transport">🚗 Transport</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="bills">📄 Bills</option>
+                <option value="entertainment">🎬 Entertainment</option>
+                <option value="health">💊 Health</option>
+                <option value="other">📦 Other</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:100px">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Date</label>
+              <input type="date" id="expense-date" style="width:100%;font-size:12px"/>
+            </div>
+          </div>
+        </div>
+        <!-- Budget Limits -->
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <p class="sec" style="margin:0">Monthly Budget Limits</p>
+            <button class="btn btn-p" id="btn-budget-add" style="font-size:11px">+ Set Limit</button>
+          </div>
+          <div id="budget-limits-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <!-- Budget add form (hidden) -->
+          <div id="budget-add-form" style="display:none;margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="budget-category" style="font-size:11px">
+              <option value="food">🍔 Food</option><option value="transport">🚗 Transport</option>
+              <option value="shopping">🛍️ Shopping</option><option value="bills">📄 Bills</option>
+              <option value="entertainment">🎬 Entertainment</option><option value="health">💊 Health</option>
+              <option value="other">📦 Other</option>
+            </select>
+            <input type="number" id="budget-limit-amount" placeholder="Limit $" style="width:90px;font-size:12px"/>
+            <button class="btn btn-p" id="btn-budget-save" style="font-size:11px">Save</button>
+          </div>
+        </div>
+
+        <!-- Summary chart -->
+        <div class="g2 fi d3">
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">Spending by Category</p>
+            <div id="expense-categories" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">No expenses yet.</p>
+            </div>
+          </div>
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">Last 7 Days</p>
+            <canvas id="expense-chart" width="300" height="180" style="width:100%;height:180px"></canvas>
+          </div>
+        </div>
+        <!-- Expenses list -->
+        <div class="card fi d4" style="padding:16px;cursor:default;max-height:400px;overflow-y:auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <p class="sec" style="margin:0">Recent Expenses</p>
+            <div style="display:flex;gap:6px">
+              <select id="expense-filter" style="font-size:11px">
+                <option value="all">All</option>
+                <option value="food">🍔 Food</option>
+                <option value="transport">🚗 Transport</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="bills">📄 Bills</option>
+                <option value="entertainment">🎬 Entertainment</option>
+                <option value="health">💊 Health</option>
+                <option value="other">📦 Other</option>
+              </select>
+              <button class="btn btn-d" id="btn-expenses-clear" style="font-size:11px">Clear All</button>
+            </div>
+          </div>
+          <div id="expenses-list" style="display:flex;flex-direction:column;gap:6px">
+            <p style="font-size:12px;color:#52525b">No expenses recorded.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MEETINGS ══ -->
+    <div id="panel-meetings" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📅 Meeting Scheduler</h2>
+          <button class="btn btn-p" id="btn-meeting-new" style="font-size:12px">+ Schedule Meeting</button>
+        </div>
+        <!-- Upcoming meetings -->
+        <div class="g2 fi d2">
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">Today's Meetings</p>
+            <div id="meetings-today" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">No meetings scheduled for today.</p>
+            </div>
+          </div>
+          <div class="card" style="padding:16px;cursor:default">
+            <p class="sec">This Week</p>
+            <div id="meetings-week" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">No upcoming meetings this week.</p>
+            </div>
+          </div>
+        </div>
+        <!-- All meetings -->
+        <div class="card fi d3" style="padding:16px;cursor:default;max-height:400px;overflow-y:auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <p class="sec" style="margin:0">All Meetings</p>
+            <div style="display:flex;gap:6px">
+              <input type="text" id="meetings-search" placeholder="Search meetings…" style="width:180px;font-size:11px"/>
+              <button class="btn btn-d" id="btn-meetings-clear" style="font-size:11px">Clear Past</button>
+            </div>
+          </div>
+          <div id="meetings-list" style="display:flex;flex-direction:column;gap:8px">
+            <p style="font-size:12px;color:#52525b">No meetings scheduled.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meeting modal -->
+    <div id="meeting-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+      <div style="width:480px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+          <span style="font-size:14px;font-weight:700;color:#c4b5fd">📅 Schedule Meeting</span>
+          <button id="meeting-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+        </div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          <input type="text" id="meeting-title" placeholder="Meeting title…" style="width:100%;font-size:13px"/>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Date</label>
+              <input type="date" id="meeting-date" style="width:100%;font-size:12px"/>
+            </div>
+            <div style="flex:1">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Time</label>
+              <input type="time" id="meeting-time" style="width:100%;font-size:12px"/>
+            </div>
+          </div>
+          <input type="text" id="meeting-attendees" placeholder="Attendees (comma-separated)" style="width:100%;font-size:12px"/>
+          <input type="url" id="meeting-link" placeholder="Meeting link (Zoom, Teams, Meet, etc.)" style="width:100%;font-size:12px"/>
+          <textarea id="meeting-notes" placeholder="Agenda / notes…" style="width:100%;height:60px;resize:none;font-size:12px;font-family:inherit"></textarea>
+        </div>
+        <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-s" id="meeting-modal-cancel" style="font-size:12px">Cancel</button>
+          <button class="btn btn-p" id="meeting-modal-save" style="font-size:12px">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HABITS ══ -->
+    <div id="panel-habits" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">✅ Habit Tracker</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-d" id="btn-habits-clear" style="font-size:11px">Clear History</button>
+            <button class="btn btn-p" id="btn-habit-add" style="font-size:12px">+ New Habit</button>
+          </div>
+        </div>
+        <!-- Summary stats -->
+        <div id="habits-summary" class="fi d2"></div>
+        <!-- Habits list -->
+        <div class="card fi d3" style="padding:16px;cursor:default">
+          <div id="habits-list" style="display:flex;flex-direction:column;gap:8px">
+            <p style="font-size:12px;color:#52525b">No habits tracked yet. Start building better habits!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habit modal -->
+    <div id="habit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+      <div style="width:420px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+          <span style="font-size:14px;font-weight:700;color:#c4b5fd">✅ New Habit</span>
+          <button id="habit-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+        </div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          <input type="text" id="habit-name" placeholder="Habit name (e.g., Morning Exercise)" style="width:100%;font-size:13px"/>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Category</label>
+              <select id="habit-category" style="width:100%;font-size:12px">
+                <option value="exercise">🏋️ Exercise</option>
+                <option value="reading">📚 Reading</option>
+                <option value="meditation">🧘 Meditation</option>
+                <option value="coding">💻 Coding</option>
+                <option value="writing">✍️ Writing</option>
+                <option value="hydration">💧 Hydration</option>
+                <option value="sleep">😴 Sleep</option>
+                <option value="learning">🎓 Learning</option>
+                <option value="other">🎯 Other</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Goal (days)</label>
+              <input type="number" id="habit-goal" value="30" min="1" style="width:100%;font-size:12px"/>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Notes (optional)</label>
+            <textarea id="habit-notes" placeholder="Why this habit? Any tips…" style="width:100%;height:52px;resize:none;font-size:12px;font-family:inherit"></textarea>
+          </div>
+        </div>
+        <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-s" id="habit-modal-cancel" style="font-size:12px">Cancel</button>
+          <button class="btn btn-p" id="habit-modal-save" style="font-size:12px">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CODE SNIPPETS ══ -->
+    <div id="panel-snippets" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📝 Code Snippets</h2>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="snippets-search" placeholder="Search snippets…" style="width:180px;font-size:11px"/>
+            <select id="snippet-filter" style="font-size:11px">
+              <option value="all">All Languages</option>
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="css">CSS</option>
+              <option value="html">HTML</option>
+              <option value="sql">SQL</option>
+              <option value="bash">Bash</option>
+              <option value="json">JSON</option>
+            </select>
+            <button class="btn btn-p" id="btn-snippet-add" style="font-size:12px">+ New Snippet</button>
+          </div>
+        </div>
+        <!-- Snippets list -->
+        <div class="card fi d3" style="padding:16px;cursor:default;max-height:600px;overflow-y:auto">
+          <div id="snippets-list" style="display:flex;flex-direction:column;gap:8px">
+            <p style="font-size:12px;color:#52525b">No snippets saved yet. Save your first code snippet!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snippet modal -->
+    <div id="snippet-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+      <div style="width:560px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7);max-height:80vh;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+          <span style="font-size:14px;font-weight:700;color:#c4b5fd">📝 Code Snippet</span>
+          <button id="snippet-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+        </div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex:1">
+          <input type="hidden" id="snippet-id"/>
+          <input type="text" id="snippet-title" placeholder="Snippet title…" style="width:100%;font-size:13px"/>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Language</label>
+              <select id="snippet-language" style="width:100%;font-size:12px">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="css">CSS</option>
+                <option value="html">HTML</option>
+                <option value="sql">SQL</option>
+                <option value="bash">Bash</option>
+                <option value="json">JSON</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div style="flex:2">
+              <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Tags (comma-separated)</label>
+              <input type="text" id="snippet-tags" placeholder="e.g., utility, helper" style="width:100%;font-size:12px"/>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Code</label>
+            <textarea id="snippet-code" placeholder="Paste your code here…" style="width:100%;height:200px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12px"></textarea>
+          </div>
+        </div>
+        <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-s" id="snippet-modal-cancel" style="font-size:12px">Cancel</button>
+          <button class="btn btn-p" id="snippet-modal-save" style="font-size:12px">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PASSWORD VAULT ══ -->
+    <div id="panel-vault" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">🔐 Password Vault</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-d" id="btn-vault-lock" style="font-size:11px;display:none">🔒 Lock</button>
+            <button class="btn btn-p" id="btn-vault-add" style="font-size:12px;display:none">+ Add Entry</button>
+          </div>
+        </div>
+        <!-- Vault container -->
+        <div id="vault-container" class="card fi d2" style="padding:0;cursor:default">
+          <div id="vault-unlock-form"></div>
+          <div id="vault-content" style="display:none;padding:16px">
+            <div id="vault-entries-list" style="display:flex;flex-direction:column;gap:8px">
+              <p style="font-size:12px;color:#52525b">No passwords saved yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vault entry modal -->
+    <div id="vault-entry-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+      <div style="width:480px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+          <span style="font-size:14px;font-weight:700;color:#c4b5fd">🔐 New Vault Entry</span>
+          <button id="vault-entry-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+        </div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          <input type="text" id="vault-entry-title" placeholder="Title (e.g., GitHub, Gmail)" style="width:100%;font-size:13px"/>
+          <input type="text" id="vault-entry-username" placeholder="Username / Email" style="width:100%;font-size:12px"/>
+          <input type="password" id="vault-entry-password" placeholder="Password" style="width:100%;font-size:12px"/>
+          <input type="url" id="vault-entry-url" placeholder="Website URL" style="width:100%;font-size:12px"/>
+          <textarea id="vault-entry-notes" placeholder="Notes…" style="width:100%;height:60px;resize:none;font-size:12px;font-family:inherit"></textarea>
+        </div>
+        <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-s" id="vault-entry-modal-cancel" style="font-size:12px">Cancel</button>
+          <button class="btn btn-p" id="vault-entry-modal-save" style="font-size:12px">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="import-file-input" accept=".json" style="display:none"/>
+
+    <!-- ══ AI CHAT ══ -->
+    <div id="panel-aichat" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <h2 class="sec" style="font-size:16px;margin:0">🤖 AI Chat</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="aichat-provider" style="font-size:11px;width:130px"></select>
+            <button class="btn btn-g" id="btn-aichat-sidebar" style="font-size:11px">Web Sidebar</button>
+            <button class="btn btn-g" id="btn-aichat-clear" style="font-size:11px">Clear Chat</button>
+          </div>
+        </div>
+        <!-- Quick Prompts -->
+        <div id="ai-quick-prompts" style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-g qp-btn" data-prompt="Write: " style="font-size:10px;padding:3px 10px">✍️ Write</button>
+          <button class="btn btn-g qp-btn" data-prompt="Debug this code: " style="font-size:10px;padding:3px 10px">🐛 Debug</button>
+          <button class="btn btn-g qp-btn" data-prompt="Explain: " style="font-size:10px;padding:3px 10px">💡 Explain</button>
+          <button class="btn btn-g qp-btn" data-prompt="Summarize: " style="font-size:10px;padding:3px 10px">📝 Summarize</button>
+          <button class="btn btn-g qp-btn" data-prompt="Refactor this code: " style="font-size:10px;padding:3px 10px">🔧 Refactor</button>
+          <button class="btn btn-g qp-btn" data-prompt="Translate to English: " style="font-size:10px;padding:3px 10px">🌐 Translate</button>
+          <button class="btn btn-g qp-btn" data-prompt="List 10 ideas for: " style="font-size:10px;padding:3px 10px">📋 List</button>
+          <button class="btn btn-g qp-btn" data-prompt="Make this shorter: " style="font-size:10px;padding:3px 10px">✂️ Shorter</button>
+        </div>
+
+        <div class="card" style="padding:0;cursor:default;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 240px)">
+          <div id="aichat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="text-align:center;padding:40px 20px">
+              <span style="font-size:32px;display:block;margin-bottom:10px">🤖</span>
+              <p style="font-size:14px;color:#a1a1aa;margin:0 0 4px">Chat with your AI provider</p>
+              <p style="font-size:11px;color:#52525b;margin:0">Ask anything or open the web sidebar to control a page.</p>
+            </div>
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:8px;align-items:flex-end">
+            <textarea id="aichat-input" placeholder="Type your message…" style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;font-size:13px;color:#d4d4d8;resize:none;font-family:inherit;outline:none;min-height:44px;max-height:120px" rows="1"></textarea>
+            <button class="btn btn-p" id="btn-aichat-send" style="font-size:12px;padding:10px 18px;align-self:flex-end">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ READING LIST ══ -->
+    <div id="panel-reading" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📚 Reading List</h2>
+          <input type="text" id="reading-search" placeholder="Search…" style="font-size:11px;padding:5px 10px;width:140px"/>
+        </div>
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+            <input type="url" id="reading-url" placeholder="URL…" style="flex:2;min-width:120px;font-size:12px"/>
+            <input type="text" id="reading-title" placeholder="Title (optional)…" style="flex:2;min-width:120px;font-size:12px"/>
+            <input type="text" id="reading-tags" placeholder="Tags (comma-separated)…" style="flex:1;min-width:100px;font-size:12px"/>
+            <button class="btn btn-p" id="btn-reading-add" style="font-size:12px">+ Add</button>
+          </div>
+          <div id="reading-list" style="display:flex;flex-direction:column;gap:8px">
+            <p style="font-size:12px;color:#52525b">No articles saved. Add links to read later!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WORLD CLOCK ══ -->
+    <div id="panel-worldclock" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">🌍 World Clock</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="clock-city-select" style="font-size:12px;max-width:180px"></select>
+            <button class="btn btn-p" id="btn-clock-add" style="font-size:12px">+ Add</button>
+          </div>
+        </div>
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <div id="worldclock-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+            <p style="font-size:12px;color:#52525b;grid-column:1/-1">No cities added. Add timezones to track!</p>
+          </div>
+        </div>
+
+        <!-- Meeting Time Finder -->
+        <div class="card fi d3" style="padding:16px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <p class="sec" style="margin:0">🤝 Meeting Time Finder</p>
+            <button class="btn btn-p" id="btn-find-meeting-time" style="font-size:11px">Find Overlap</button>
+          </div>
+          <p style="font-size:11px;color:#52525b;margin:0 0 10px">Finds 9am–5pm overlap across your tracked timezones.</p>
+          <div id="meeting-time-finder" style="font-size:12px;color:#52525b">Add timezones above to find overlap windows.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DAILY JOURNAL ══ -->
+    <div id="panel-journal" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📔 Daily Journal</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div id="journal-streak" style="font-size:11px;font-weight:700;color:#fde047;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.2);padding:3px 10px;border-radius:9999px;display:none"></div>
+            <input type="date" id="journal-date" style="font-size:11px;padding:5px 10px"/>
+            <button class="btn btn-s" id="btn-journal-export" style="font-size:11px">Export</button>
+            <button class="btn btn-p" id="btn-journal-save" style="font-size:12px">Save Entry</button>
+          </div>
+        </div>
+
+        <!-- Mood Chart -->
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <p class="sec">Mood Over Time</p>
+          <canvas id="mood-chart-canvas" height="60" style="width:100%;height:60px"></canvas>
+        </div>
+        <div class="card fi d2" style="padding:16px;cursor:default;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="font-size:12px;color:#52525b">Mood:</span>
+            <button class="mood-btn" data-mood="great" title="Great">😊</button>
+            <button class="mood-btn" data-mood="good" title="Good">🙂</button>
+            <button class="mood-btn" data-mood="okay" title="Okay">😐</button>
+            <button class="mood-btn" data-mood="bad" title="Bad">😔</button>
+            <button class="mood-btn" data-mood="awful" title="Awful">😞</button>
+          </div>
+          <textarea id="journal-content" placeholder="How was your day? What did you learn?" style="width:100%;min-height:200px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px;font-size:13px;color:#d4d4d8;resize:vertical;font-family:inherit;outline:none;line-height:1.6"></textarea>
+          <div id="journal-entries" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PASSWORD GENERATOR ══ -->
+    <div id="panel-passgen" class="panel">
+      <div style="max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <h2 class="sec fi d1" style="font-size:16px;margin:0">🔑 Password Generator</h2>
+        <div class="card fi d1" style="padding:20px;cursor:default">
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+            <input type="text" id="passgen-output" readonly style="flex:1;background:transparent;border:none;font-family:'JetBrains Mono',monospace;font-size:16px;color:#a78bfa;outline:none" value=""/>
+            <button class="btn btn-p" id="btn-passgen-copy" style="font-size:11px">Copy</button>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:11px;color:#52525b">Strength</span>
+              <span id="passgen-strength" style="font-size:11px;font-weight:600">—</span>
+            </div>
+            <div style="height:6px;border-radius:9999px;background:rgba(255,255,255,.05);overflow:hidden">
+              <div id="passgen-strength-bar" style="height:100%;width:0%;border-radius:9999px;transition:all .3s"></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+            <div>
+              <label style="font-size:11px;color:#52525b;display:block;margin-bottom:6px">Length: <span id="passgen-len-val">16</span></label>
+              <input type="range" id="passgen-length" min="6" max="64" value="16" style="width:100%"/>
+            </div>
+            <div>
+              <label style="font-size:11px;color:#52525b;display:block;margin-bottom:6px">Quantity</label>
+              <select id="passgen-count" style="width:100%;font-size:12px"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#d4d4d8;cursor:pointer"><input type="checkbox" id="passgen-upper" checked/> Uppercase (A-Z)</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#d4d4d8;cursor:pointer"><input type="checkbox" id="passgen-lower" checked/> Lowercase (a-z)</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#d4d4d8;cursor:pointer"><input type="checkbox" id="passgen-digits" checked/> Digits (0-9)</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#d4d4d8;cursor:pointer"><input type="checkbox" id="passgen-symbols" checked/> Symbols (!@#$)</label>
+          </div>
+          <button class="btn btn-p" id="btn-passgen-generate" style="font-size:13px;width:100%;justify-content:center">Generate Password</button>
+          <div id="passgen-multiple" style="margin-top:12px;display:none;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <!-- Passphrase Mode -->
+        <div class="card fi d2" style="padding:20px;cursor:default">
+          <p class="sec">💬 Passphrase Generator</p>
+          <p style="font-size:11px;color:#52525b;margin:0 0 12px">Generate memorable passphrases from random words.</p>
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+            <input type="text" id="passphrase-output" readonly style="flex:1;background:transparent;border:none;font-family:'JetBrains Mono',monospace;font-size:14px;color:#86efac;outline:none"/>
+            <button class="btn btn-s" id="btn-passphrase-copy" style="font-size:11px">Copy</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div>
+              <label style="font-size:11px;color:#52525b;display:block;margin-bottom:4px">Words: <span id="pp-word-count-val">4</span></label>
+              <input type="range" id="pp-word-count" min="3" max="8" value="4" style="width:100px"/>
+            </div>
+            <div>
+              <label style="font-size:11px;color:#52525b;display:block;margin-bottom:4px">Separator</label>
+              <select id="pp-separator" style="font-size:12px">
+                <option value="-">- Hyphen</option>
+                <option value=".">. Dot</option>
+                <option value="_">_ Underscore</option>
+                <option value=" ">Space</option>
+              </select>
+            </div>
+            <button class="btn btn-p" id="btn-passphrase-gen" style="font-size:12px;align-self:flex-end">Generate Passphrase</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROJECTS ══ -->
+    <div id="panel-projects" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📁 Projects</h2>
+          <button class="btn btn-p" id="btn-project-add" style="font-size:12px">+ New Project</button>
+        </div>
+        <div id="projects-list" style="display:flex;flex-direction:column;gap:12px">
+          <p style="font-size:12px;color:#52525b;text-align:center;padding:20px">No projects yet. Create one to get started!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HISTORY ══ -->
+    <div id="panel-history" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">🕐 Browsing History</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="history-search" placeholder="Search history…" style="width:220px;font-size:12px"/>
+            <select id="history-range" style="font-size:12px">
+              <option value="1">Today</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+            <button class="btn btn-p" id="btn-history-search" style="font-size:12px">Search</button>
+          </div>
+        </div>
+        <div id="history-list" style="display:flex;flex-direction:column;gap:6px">
+          <p style="font-size:12px;color:#52525b">Loading history…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BOOKMARKS ══ -->
+    <div id="panel-bookmarks" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">🔖 Bookmarks</h2>
+          <input type="text" id="bookmarks-search" placeholder="Search bookmarks…" style="width:220px;font-size:12px"/>
+        </div>
+        <div id="bookmarks-folders" style="display:flex;flex-direction:column;gap:16px">
+          <p style="font-size:12px;color:#52525b">Loading bookmarks…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ═ -->
+    <div id="panel-settings" class="panel">
+      <div style="max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <!-- AI Provider -->
+        <div class="card fi d1" style="padding:20px;cursor:default">
+          <p class="sec">AI Provider</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 12px">Enables: AI chat, web sidebar control, TL;DR, regex builder, code explainer, smart bookmarks, digest.</p>
+          <div style="display:grid;grid-template-columns:140px 1fr auto;gap:10px;align-items:center">
+            <select id="ai-provider" style="font-size:12px;width:100%"></select>
+            <input type="password" id="api-key" placeholder="API key" style="width:100%"/>
+            <button class="btn btn-p" id="btn-save-key" style="font-size:12px">Save</button>
+          </div>
+          <div style="display:grid;grid-template-columns:140px 1fr auto;gap:10px;align-items:center;margin-top:10px">
+            <span style="font-size:11px;color:#71717a">Model</span>
+            <input type="text" id="ai-model" placeholder="Model id" style="width:100%;font-family:'JetBrains Mono',monospace;font-size:12px"/>
+            <button class="btn btn-g" id="btn-ai-test" style="font-size:12px">Test</button>
+          </div>
+          <p id="key-status" style="font-size:11px;color:#52525b;margin:8px 0 0"></p>
+        </div>
+        <!-- Workspace Health -->
+        <div class="card fi d2" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <p class="sec" style="margin:0">Workspace Health</p>
+            <span style="font-size:10px;color:#86efac;text-transform:uppercase;letter-spacing:.1em">v14</span>
+          </div>
+          <div id="workspace-health" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div class="sk" style="height:54px"></div>
+            <div class="sk" style="height:54px"></div>
+            <div class="sk" style="height:54px"></div>
+            <div class="sk" style="height:54px"></div>
+          </div>
+          <p style="font-size:11px;color:#52525b;margin:10px 0 0">Local snapshot of version, visible panels, saved items, and browser storage usage.</p>
+        </div>
+        <!-- Privacy -->
+        <div class="card fi d3" style="padding:20px;cursor:default">
+          <p class="sec">Privacy & Blocking</p>
+          <div class="set-row"><div><p class="set-lbl">Ad Blocker</p><p class="set-sub">Block ads and trackers across all sites</p></div><label class="tog"><input type="checkbox" id="s-ads"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+          <div class="set-row"><div><p class="set-lbl">HTTPS Enforcer</p><p class="set-sub">Auto-upgrade HTTP to HTTPS</p></div><label class="tog"><input type="checkbox" id="s-https"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+          <div class="set-row"><div><p class="set-lbl">Cookie Blocker</p><p class="set-sub">Remove third-party cookies</p></div><label class="tog"><input type="checkbox" id="s-cookies"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+          <div class="set-row"><div><p class="set-lbl">Fingerprint Shield</p><p class="set-sub">Canvas noise to resist fingerprinting</p></div><label class="tog"><input type="checkbox" id="s-fp"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+          <div class="set-row"><div><p class="set-lbl">Auto TL;DR</p><p class="set-sub">Summarise long articles on load</p></div><label class="tog"><input type="checkbox" id="s-tldr"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+        </div>
+        <!-- Productivity -->
+        <div class="card fi d3" style="padding:20px;cursor:default">
+          <p class="sec">Productivity</p>
+          <div class="set-row"><div><p class="set-lbl">Auto Tab Grouper</p><p class="set-sub">Group tabs by domain automatically</p></div><label class="tog"><input type="checkbox" id="s-autogroup"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+          <div class="set-row"><div><p class="set-lbl">Min Tabs for Grouping</p><p class="set-sub">Minimum tabs per domain before grouping</p></div><input type="number" id="autogroup-min-tabs" min="2" max="10" value="2" style="width:70px;text-align:center"/></div>
+          <div class="set-row"><div><p class="set-lbl">Grouping Whitelist</p><p class="set-sub">Domains to group (comma-separated, empty = all)</p></div></div>
+          <div style="margin-bottom:8px"><textarea id="autogroup-whitelist" placeholder="e.g. github.com, stackoverflow.com" style="width:100%;height:60px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:11px"></textarea></div>
+          <div class="set-row"><div><p class="set-lbl">Tab Limit Warning</p><p class="set-sub">Notify when tabs exceed this number (0 = off)</p></div><input type="number" id="tab-limit" min="0" max="200" placeholder="0" style="width:70px;text-align:center"/></div>
+        </div>
+        <!-- Display Settings -->
+        <div class="card fi d3" style="padding:20px;cursor:default">
+          <p class="sec">Display</p>
+          <div class="set-row"><div><p class="set-lbl">Font Size</p><p class="set-sub">Adjust text size throughout the extension</p></div>
+            <select id="setting-font-size" style="font-size:12px">
+              <option value="small">Small</option>
+              <option value="normal" selected>Normal</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+          <div class="set-row"><div><p class="set-lbl">Compact Mode</p><p class="set-sub">Reduce panel padding for more content</p></div>
+            <label class="tog"><input type="checkbox" id="setting-compact"/><div class="tog-t"></div><div class="tog-k"></div></label>
+          </div>
+          <div class="set-row"><div><p class="set-lbl">Custom Greeting</p><p class="set-sub">Personalize the greeting on the home panel</p></div>
+            <div style="display:flex;gap:6px">
+              <input type="text" id="setting-greeting" placeholder="e.g. Hey there!" style="width:160px;font-size:12px"/>
+              <button class="btn btn-p" id="btn-greeting-save" style="font-size:11px">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="card fi d4" style="padding:20px;cursor:default">
+          <p class="sec">Appearance</p>
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <button class="btn btn-s" id="btn-theme-open" style="font-size:11px;padding:5px 12px;flex:1">🎭 Themes</button>
+            <button class="btn btn-s" id="btn-palette-open" style="font-size:11px;padding:5px 12px;flex:1">🎨 Palettes</button>
+            <button class="btn btn-s" id="btn-layout-open" style="font-size:11px;padding:5px 12px;flex:1">📐 Layout</button>
+          </div>
+          <!-- Layout Reorder -->
+          <div id="layout-editor" style="display:none;margin-bottom:14px;padding:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px">
+            <p style="font-size:11px;color:#71717a;margin:0 0 8px">Drag to reorder home panel widgets:</p>
+            <div id="layout-list" style="display:flex;flex-direction:column;gap:4px"></div>
+            <button class="btn btn-s" id="btn-layout-reset" style="font-size:10px;padding:4px 10px;margin-top:8px">Reset Layout</button>
+          </div>
+          <div class="set-row"><div><p class="set-lbl">Accent Color</p><p class="set-sub">Customize the primary color throughout the UI</p></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <input type="color" id="accent-color" value="#7c3aed"/>
+              <button class="btn btn-s" id="btn-reset-accent" style="font-size:11px;padding:4px 10px">Reset</button>
+            </div>
+          </div>
+          <div class="set-row"><div><p class="set-lbl">Scene Backgrounds</p><p class="set-sub">Low-key animated atmosphere for the new tab</p></div></div>
+          <div id="scene-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px"></div>
+          <div class="set-row"><div><p class="set-lbl">Wallpaper</p><p class="set-sub">Background image for the new tab</p></div></div>
+          <div id="wp-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px"></div>
+          <div style="display:flex;gap:8px">
+            <input type="url" id="wp-url" placeholder="Paste image URL…" style="flex:1"/>
+            <button class="btn btn-p" id="btn-wp-set" style="font-size:12px">Set</button>
+            <button class="btn btn-s" id="btn-wp-clear" style="font-size:12px">Clear</button>
+          </div>
+        </div>
+        <!-- Panel Visibility -->
+        <div class="card" style="padding:20px;cursor:default">
+          <p class="sec">Panel Visibility</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 12px">Show or hide panels in the top navigation bar. Changes apply immediately.</p>
+          <div id="panel-toggles" style="display:flex;flex-direction:column;gap:8px">
+            <div class="set-row"><div><p class="set-lbl">🏠 Home</p><p class="set-sub">Clock, search, shortcuts, weather, news</p></div><label class="tog"><input type="checkbox" id="panel-home" checked data-panel-toggle="home"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🛠 Dev Tools</p><p class="set-sub">Port scanner, package lookup, snippets, JSON formatter, and more</p></div><label class="tog"><input type="checkbox" id="panel-dev" checked data-panel-toggle="dev"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">⏱ Focus</p><p class="set-sub">Pomodoro timer, site blocking, goals, habits</p></div><label class="tog"><input type="checkbox" id="panel-focus" checked data-panel-toggle="focus"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">💻 GitHub</p><p class="set-sub">PRs, commits, contributions, repo monitoring</p></div><label class="tog"><input type="checkbox" id="panel-github" checked data-panel-toggle="github"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📊 Stats</p><p class="set-sub">Screen time, browsing breakdown, activity chart</p></div><label class="tog"><input type="checkbox" id="panel-stats" checked data-panel-toggle="stats"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📈 Data</p><p class="set-sub">Exchange rates, password breaches, weekly digest</p></div><label class="tog"><input type="checkbox" id="panel-data" checked data-panel-toggle="data"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">✅ Tasks</p><p class="set-sub">Task manager with priorities and due dates</p></div><label class="tog"><input type="checkbox" id="panel-tasks" checked data-panel-toggle="tasks"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🔗 Workspaces</p><p class="set-sub">Save and restore tab sessions</p></div><label class="tog"><input type="checkbox" id="panel-workspaces" checked data-panel-toggle="workspaces"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🔌 API Tester</p><p class="set-sub">Test HTTP endpoints and inspect responses</p></div><label class="tog"><input type="checkbox" id="panel-apitester" checked data-panel-toggle="apitester"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📡 Feeds</p><p class="set-sub">RSS feed reader</p></div><label class="tog"><input type="checkbox" id="panel-rss" checked data-panel-toggle="rss"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📝 Notes Pro</p><p class="set-sub">Markdown notes vault with search</p></div><label class="tog"><input type="checkbox" id="panel-notes-pro" checked data-panel-toggle="notes-pro"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">💰 Expenses</p><p class="set-sub">Track spending with charts</p></div><label class="tog"><input type="checkbox" id="panel-expenses" checked data-panel-toggle="expenses"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📅 Meetings</p><p class="set-sub">Schedule and manage meetings</p></div><label class="tog"><input type="checkbox" id="panel-meetings" checked data-panel-toggle="meetings"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">✅ Habits</p><p class="set-sub">Track daily habits with streaks</p></div><label class="tog"><input type="checkbox" id="panel-habits" checked data-panel-toggle="habits"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📝 Snippets</p><p class="set-sub">Code snippets library</p></div><label class="tog"><input type="checkbox" id="panel-snippets" checked data-panel-toggle="snippets"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🔐 Vault</p><p class="set-sub">Encrypted password vault</p></div><label class="tog"><input type="checkbox" id="panel-vault" checked data-panel-toggle="vault"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🤖 AI Chat</p><p class="set-sub">Chat with the selected AI provider</p></div><label class="tog"><input type="checkbox" id="panel-aichat" checked data-panel-toggle="aichat"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📚 Reading List</p><p class="set-sub">Save articles for later</p></div><label class="tog"><input type="checkbox" id="panel-reading" checked data-panel-toggle="reading"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🌍 World Clock</p><p class="set-sub">Track multiple timezones</p></div><label class="tog"><input type="checkbox" id="panel-worldclock" checked data-panel-toggle="worldclock"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📔 Journal</p><p class="set-sub">Daily journal with mood tracking</p></div><label class="tog"><input type="checkbox" id="panel-journal" checked data-panel-toggle="journal"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🔑 PassGen</p><p class="set-sub">Secure password generator</p></div><label class="tog"><input type="checkbox" id="panel-passgen" checked data-panel-toggle="passgen"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📁 Projects</p><p class="set-sub">Manage projects and tasks</p></div><label class="tog"><input type="checkbox" id="panel-projects" checked data-panel-toggle="projects"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">🧮 Calculator</p><p class="set-sub">Scientific calculator with keyboard support</p></div><label class="tog"><input type="checkbox" id="panel-calc" checked data-panel-toggle="calc"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📐 Unit Converter</p><p class="set-sub">Convert between common unit types</p></div><label class="tog"><input type="checkbox" id="panel-unit" checked data-panel-toggle="unit"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+            <div class="set-row"><div><p class="set-lbl">📋 Kanban</p><p class="set-sub">Visual task board with drag-and-drop columns</p></div><label class="tog"><input type="checkbox" id="panel-kanban" checked data-panel-toggle="kanban"/><div class="tog-t"></div><div class="tog-k"></div></label></div>
+          </div>
+        </div>
+        <!-- Whitelist Management -->
+        <div class="card fi d5" style="padding:20px;cursor:default">
+          <p class="sec">Ad Blocker Whitelist</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 12px">Allow ads on specific domains.</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input type="text" id="wl-domain" placeholder="e.g. example.com" style="flex:1"/>
+            <button class="btn btn-p" id="btn-wl-add" style="font-size:12px">+ Add</button>
+          </div>
+          <div id="whitelist-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+        <!-- Custom CSS -->
+        <div class="card fi d6" style="padding:20px;cursor:default">
+          <p class="sec">Custom CSS Injector</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 12px">Inject CSS per domain. Use <code>*</code> for all sites.</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input type="text" id="css-dom" placeholder="reddit.com" style="width:150px"/>
+            <input type="text" id="css-val" placeholder="body { font-size: 16px !important }" style="flex:1"/>
+            <button class="btn btn-p" id="btn-css-save" style="font-size:12px">Add</button>
+          </div>
+          <div id="css-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+        <!-- Sync -->
+        <div class="card fi d7" style="padding:20px;cursor:default">
+          <p class="sec">Sync Across Devices</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 14px">Sync shortcuts, notes, goals, habits via your Chrome profile.</p>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-p" id="btn-sync-up" style="font-size:12px">↑ Push to Sync</button>
+            <button class="btn btn-s" id="btn-sync-down" style="font-size:12px">↓ Pull from Sync</button>
+          </div>
+          <p id="sync-status" style="font-size:11px;color:#52525b;margin:8px 0 0"></p>
+        </div>
+
+        <!-- v11 Data Export/Import -->
+        <div class="card fi d7" style="padding:20px;cursor:default">
+          <p class="sec">💾 Data Backup (v11)</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 14px">Backup or restore all your productivity data (notes, expenses, meetings, habits, snippets).</p>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-p" id="btn-export-data" style="font-size:12px">📤 Export All Data</button>
+            <button class="btn btn-s" id="btn-import-data" style="font-size:12px">📥 Import Data</button>
+          </div>
+          <p style="font-size:11px;color:#3a3840;margin:8px 0 0">Password vault is not included in exports for security.</p>
+        </div>
+
+        <!-- v11 Theme Builder -->
+        <div class="card fi d7" id="theme-builder" style="padding:20px;cursor:default">
+          <p class="sec">🎨 Theme Builder (v11)</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 14px">Customize your workspace appearance.</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <label style="font-size:12px;color:#d4d4d8;width:100px">Accent Color</label>
+              <input type="color" id="theme-accent" value="#7c3aed" style="width:48px;height:32px"/>
+              <span style="font-size:11px;color:#52525b">Main accent color for buttons and highlights</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <label style="font-size:12px;color:#d4d4d8;width:100px">Background</label>
+              <input type="color" id="theme-bg" value="#0d0c10" style="width:48px;height:32px"/>
+              <span style="font-size:11px;color:#52525b">Page background color</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn btn-p" id="btn-theme-save" style="font-size:11px">💾 Save Preset</button>
+              <button class="btn btn-s" id="btn-theme-load" style="font-size:11px">📂 Load Preset</button>
+              <button class="btn btn-g" id="theme-reset" style="font-size:11px">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export/Import -->
+        <div class="card fi d7" style="padding:20px;cursor:default">
+          <p class="sec">Export / Import Settings</p>
+          <p style="font-size:12px;color:#52525b;margin:0 0 14px">Backup or restore all your settings. API keys and tokens are excluded from export for security.</p>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-p" id="btn-export" style="font-size:12px">📤 Export Settings</button>
+            <button class="btn btn-s" id="btn-import" style="font-size:12px">📥 Import Settings</button>
+          </div>
+          <p id="export-status" style="font-size:11px;color:#52525b;margin:8px 0 0"></p>
+          <p id="import-status" style="font-size:11px;color:#52525b;margin:4px 0 0"></p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══ TASKS PANEL ══ -->
+    <div id="panel-tasks" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">✅ Task Manager</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="tasks-count" style="font-size:11px;color:#52525b">0 tasks</span>
+            <button class="btn btn-p" id="btn-add-task" style="font-size:12px">+ Add Task</button>
+          </div>
+        </div>
+        <div class="empty-state fi d1" data-empty-state="tasks">
+          <span class="material-symbols-outlined mi">task_alt</span>
+          <p class="empty-state-title">Plan the next thing without leaving the new tab</p>
+          <p class="empty-state-copy">Tasks stay local, support priority and due dates, and can be filtered once the list grows.</p>
+          <button class="btn btn-p" onclick="document.getElementById('btn-add-task')?.click()" style="font-size:12px">Add First Task</button>
+        </div>
+        <!-- Task filters -->
+        <div class="fi d1" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-g task-filter active" data-filter="all">All</button>
+          <button class="btn btn-g task-filter" data-filter="high">🔴 High</button>
+          <button class="btn btn-g task-filter" data-filter="medium">🟡 Medium</button>
+          <button class="btn btn-g task-filter" data-filter="low">🟢 Low</button>
+          <button class="btn btn-g task-filter" data-filter="completed">✅ Done</button>
+        </div>
+        <!-- Task list -->
+        <div class="card fi d2" style="padding:18px;cursor:default">
+          <div id="tasks-list" style="display:flex;flex-direction:column;gap:8px">
+            <p style="font-size:12px;color:#52525b">No tasks yet. Add your first task!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WORKSPACES PANEL ══ -->
+    <div id="panel-workspaces" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">🗂 Session Workspaces</h2>
+          <button class="btn btn-p" id="btn-save-workspace" style="font-size:12px">💾 Save Current</button>
+        </div>
+        <div class="empty-state fi d1" data-empty-state="workspaces">
+          <span class="material-symbols-outlined mi">hub</span>
+          <p class="empty-state-title">Save this window as a reusable workspace</p>
+          <p class="empty-state-copy">Capture the tabs for a project, research session, or daily routine, then reopen them together later.</p>
+          <button class="btn btn-p" onclick="document.getElementById('btn-save-workspace')?.click()" style="font-size:12px">Save Current Tabs</button>
+        </div>
+        <div class="card fi d2" style="padding:18px;cursor:default">
+          <div id="workspaces-list" style="display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:12px;color:#52525b">No saved workspaces. Open tabs and click "Save Current" to create one.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ API TESTER PANEL ══ -->
+    <div id="panel-apitester" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <h2 class="sec fi d1" style="font-size:16px;margin:0">🔌 API Tester</h2>
+        <div class="empty-state fi d1" data-empty-state="apitester">
+          <span class="material-symbols-outlined mi">api</span>
+          <p class="empty-state-title">Send a request or save an endpoint</p>
+          <p class="empty-state-copy">Use this as a lightweight REST client for local APIs, staging endpoints, and quick response checks.</p>
+          <button class="btn btn-p" onclick="document.getElementById('api-url')?.focus()" style="font-size:12px">Enter Endpoint</button>
+        </div>
+        <!-- Request bar -->
+        <div class="card fi d1" style="padding:16px;cursor:default">
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="api-method" style="width:100px;font-size:12px">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+            <input type="text" id="api-url" placeholder="https://api.example.com/endpoint" style="flex:1;font-size:13px"/>
+            <button class="btn btn-p" id="btn-api-send" style="font-size:12px;padding:8px 18px">Send →</button>
+          </div>
+          <!-- Headers -->
+          <div style="margin-top:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <p style="font-size:12px;font-weight:600;color:#d4d4d8;margin:0">Headers</p>
+              <button class="btn btn-g" id="btn-api-add-header" style="font-size:10px;padding:3px 8px">+ Add</button>
+            </div>
+            <div id="api-headers" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+          <!-- Body -->
+          <div style="margin-top:12px">
+            <p style="font-size:12px;font-weight:600;color:#d4d4d8;margin:0 0 6px">Body (JSON)</p>
+            <textarea id="api-body" style="width:100%;height:80px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12px" placeholder='{"key": "value"}'></textarea>
+          </div>
+        </div>
+        <!-- Response -->
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <p class="sec" style="margin:0">Response</p>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span id="api-status-code" class="tag tag-b" style="display:none"></span>
+              <span id="api-time" style="font-size:11px;color:#52525b"></span>
+            </div>
+          </div>
+          <div id="api-response" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#d4d4d8;max-height:300px;overflow-y:auto">
+            <p style="color:#52525b">Send a request to see the response here.</p>
+          </div>
+        </div>
+        <!-- Saved requests -->
+        <div class="card fi d3" style="padding:16px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <p class="sec" style="margin:0">Saved Requests</p>
+            <button class="btn btn-g" id="btn-api-save-req" style="font-size:10px;padding:3px 8px">Save</button>
+          </div>
+          <div id="api-saved" style="display:flex;flex-direction:column;gap:6px">
+            <p style="font-size:11px;color:#52525b">No saved requests yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RSS FEEDS PANEL ══ -->
+    <div id="panel-rss" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📡 RSS Feed Reader</h2>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="rss-url-input" placeholder="https://example.com/feed.xml" style="width:260px;font-size:12px"/>
+            <button class="btn btn-p" id="btn-rss-add" style="font-size:12px">+ Add Feed</button>
+          </div>
+        </div>
+        <div class="empty-state fi d1" data-empty-state="rss">
+          <span class="material-symbols-outlined mi">rss_feed</span>
+          <p class="empty-state-title">Follow developer news from one place</p>
+          <p class="empty-state-copy">Add any RSS URL or start with a quick feed below. Saved feeds appear as tabs here.</p>
+          <button class="btn btn-p" onclick="document.querySelector('.rss-quick')?.click()" style="font-size:12px">Load Hacker News</button>
+        </div>
+        <!-- Saved feeds -->
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="rss-feed-tabs"></div>
+          <div id="rss-articles" style="display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto">
+            <p style="font-size:12px;color:#52525b">Add an RSS feed to get started.</p>
+          </div>
+        </div>
+        <!-- Quick feeds -->
+        <div class="card fi d3" style="padding:16px;cursor:default">
+          <p class="sec">Quick Feeds</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-g rss-quick" data-url="https://news.ycombinator.com/rss">HN</button>
+            <button class="btn btn-g rss-quick" data-url="https://feeds.bbci.co.uk/news/technology/rss.xml">BBC Tech</button>
+            <button class="btn btn-g rss-quick" data-url="https://blog.golang.org/feed.atom">Go Blog</button>
+            <button class="btn btn-g rss-quick" data-url="https://react.dev/rss.xml">React</button>
+            <button class="btn btn-g rss-quick" data-url="https://stackoverflow.com/feeds">StackOverflow</button>
+            <button class="btn btn-g rss-quick" data-url="https://css-tricks.com/feed/">CSS-Tricks</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DATA PANEL ══ -->
+    <div id="panel-data" class="panel">
+      <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+        <div class="empty-state fi d1" data-empty-state="data">
+          <span class="material-symbols-outlined mi">monitoring</span>
+          <p class="empty-state-title">Weather, rates, and browsing context load here</p>
+          <p class="empty-state-copy">This panel uses network data when available and falls back to cached local data when Chrome is offline.</p>
+          <button class="btn btn-s" onclick="window.location.reload()" style="font-size:12px">Refresh Data</button>
+        </div>
+
+        <!-- Weather Forecast -->
+        <div class="card fi d1" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">🌤 Weather Forecast</p>
+            <span style="font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:.1em">Next 24h • 3h intervals</span>
+          </div>
+          <div id="forecast-wrap">
+            <p style="font-size:12px;color:#52525b">Loading forecast…</p>
+          </div>
+        </div>
+
+        <!-- Currency & Crypto -->
+        <div class="card fi d2" style="padding:20px;cursor:default">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <p class="sec" style="margin:0">💱 Currency & Crypto</p>
+            <span style="font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:.1em">Live rates</span>
+          </div>
+          <div id="currency-wrap">
+            <p style="font-size:12px;color:#52525b">Loading rates…</p>
+          </div>
+        </div>
+
+        <!-- Browsing Donut Chart -->
+        <div class="card fi d3" style="padding:20px;cursor:default">
+          <p class="sec">📊 Today's Browsing Breakdown</p>
+          <div id="browsing-chart">
+            <p style="font-size:12px;color:#52525b">No browsing data yet.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ CALCULATOR ══ -->
+    <div id="panel-calc" class="panel">
+      <div style="max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <h2 class="sec fi d1" style="font-size:16px;margin:0">🧮 Calculator</h2>
+        <div class="card fi d1" style="padding:16px;cursor:default">
+          <div id="calc-display" style="background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px 16px;margin-bottom:12px;font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:#c4b5fd;text-align:right;min-height:56px;word-break:break-all">0</div>
+          <div id="calc-expr" style="font-size:11px;color:#52525b;font-family:'JetBrains Mono',monospace;text-align:right;min-height:16px;margin-bottom:8px"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
+            <button class="btn btn-d calc-key" data-val="AC" style="font-size:13px;grid-column:span 2;justify-content:center">AC</button>
+            <button class="btn btn-g calc-key" data-val="±" style="font-size:13px;justify-content:center">±</button>
+            <button class="btn btn-g calc-key" data-val="%" style="font-size:13px;justify-content:center">%</button>
+            <button class="btn btn-g calc-key" data-val="7" style="font-size:14px;justify-content:center">7</button>
+            <button class="btn btn-g calc-key" data-val="8" style="font-size:14px;justify-content:center">8</button>
+            <button class="btn btn-g calc-key" data-val="9" style="font-size:14px;justify-content:center">9</button>
+            <button class="btn btn-p calc-key" data-val="/" style="font-size:16px;justify-content:center">÷</button>
+            <button class="btn btn-g calc-key" data-val="4" style="font-size:14px;justify-content:center">4</button>
+            <button class="btn btn-g calc-key" data-val="5" style="font-size:14px;justify-content:center">5</button>
+            <button class="btn btn-g calc-key" data-val="6" style="font-size:14px;justify-content:center">6</button>
+            <button class="btn btn-p calc-key" data-val="*" style="font-size:16px;justify-content:center">×</button>
+            <button class="btn btn-g calc-key" data-val="1" style="font-size:14px;justify-content:center">1</button>
+            <button class="btn btn-g calc-key" data-val="2" style="font-size:14px;justify-content:center">2</button>
+            <button class="btn btn-g calc-key" data-val="3" style="font-size:14px;justify-content:center">3</button>
+            <button class="btn btn-p calc-key" data-val="-" style="font-size:16px;justify-content:center">−</button>
+            <button class="btn btn-g calc-key" data-val="0" style="font-size:14px;grid-column:span 2;justify-content:center">0</button>
+            <button class="btn btn-g calc-key" data-val="." style="font-size:14px;justify-content:center">.</button>
+            <button class="btn btn-p calc-key" data-val="+" style="font-size:16px;justify-content:center">+</button>
+            <button class="btn btn-s calc-key" data-val="⌫" style="font-size:13px;grid-column:span 2;justify-content:center">⌫ Del</button>
+            <button class="btn btn-p calc-key" data-val="=" style="font-size:14px;grid-column:span 2;justify-content:center;background:linear-gradient(135deg,#7c3aed,#4f46e5)">=</button>
+          </div>
+        </div>
+        <div class="card fi d2" style="padding:14px;cursor:default">
+          <p class="sec" style="margin:0 0 8px">History</p>
+          <div id="calc-history" style="display:flex;flex-direction:column;gap:4px;max-height:130px;overflow-y:auto;font-size:11px;font-family:'JetBrains Mono',monospace;color:#52525b"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ UNIT CONVERTER ══ -->
+    <div id="panel-unit" class="panel">
+      <div style="max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <h2 class="sec fi d1" style="font-size:16px;margin:0">📐 Unit Converter</h2>
+        <div class="card fi d1" style="padding:20px;cursor:default">
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+            <select id="unit-cat" style="font-size:12px;flex:1">
+              <option value="length">📏 Length</option>
+              <option value="weight">⚖️ Weight</option>
+              <option value="temperature">🌡️ Temperature</option>
+              <option value="area">🔲 Area</option>
+              <option value="volume">🥤 Volume</option>
+              <option value="speed">💨 Speed</option>
+              <option value="data">💾 Data</option>
+              <option value="time">⏱️ Time</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px">
+            <div>
+              <select id="unit-from" style="width:100%;font-size:12px;margin-bottom:6px"></select>
+              <input type="number" id="unit-input" value="1" style="width:100%;font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace"/>
+            </div>
+            <button class="btn btn-g" id="btn-unit-swap" style="font-size:18px;padding:8px 10px">⇄</button>
+            <div>
+              <select id="unit-to" style="width:100%;font-size:12px;margin-bottom:6px"></select>
+              <input type="text" id="unit-output" readonly style="width:100%;font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace;color:#a78bfa"/>
+            </div>
+          </div>
+          <button class="btn btn-p" id="btn-unit-convert" style="width:100%;justify-content:center;font-size:13px">Convert</button>
+        </div>
+        <!-- Common conversions reference -->
+        <div class="card fi d2" style="padding:16px;cursor:default">
+          <p class="sec">Quick Reference</p>
+          <div id="unit-quick-ref" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;color:#71717a"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ KANBAN ══ -->
+    <div id="panel-kanban" class="panel">
+      <div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="fi d1" style="display:flex;align-items:center;justify-content:space-between">
+          <h2 class="sec" style="font-size:16px;margin:0">📋 Kanban Board</h2>
+          <button class="btn btn-p" id="btn-kanban-add" style="font-size:12px">+ Add Card</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start">
+          <!-- Todo -->
+          <div class="card" style="padding:14px;cursor:default">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div style="width:10px;height:10px;border-radius:50%;background:#f87171"></div>
+                <p style="font-weight:700;font-size:13px;color:#f87171;margin:0">To Do</p>
+              </div>
+              <span id="kanban-todo-count" style="font-size:10px;color:#52525b;background:rgba(255,255,255,.05);padding:2px 7px;border-radius:9999px">0</span>
+            </div>
+            <div id="kanban-todo" style="display:flex;flex-direction:column;gap:7px;min-height:60px"></div>
+          </div>
+          <!-- Doing -->
+          <div class="card" style="padding:14px;cursor:default">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div style="width:10px;height:10px;border-radius:50%;background:#fde047"></div>
+                <p style="font-weight:700;font-size:13px;color:#fde047;margin:0">In Progress</p>
+              </div>
+              <span id="kanban-doing-count" style="font-size:10px;color:#52525b;background:rgba(255,255,255,.05);padding:2px 7px;border-radius:9999px">0</span>
+            </div>
+            <div id="kanban-doing" style="display:flex;flex-direction:column;gap:7px;min-height:60px"></div>
+          </div>
+          <!-- Done -->
+          <div class="card" style="padding:14px;cursor:default">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div style="width:10px;height:10px;border-radius:50%;background:#86efac"></div>
+                <p style="font-weight:700;font-size:13px;color:#86efac;margin:0">Done</p>
+              </div>
+              <span id="kanban-done-count" style="font-size:10px;color:#52525b;background:rgba(255,255,255,.05);padding:2px 7px;border-radius:9999px">0</span>
+            </div>
+            <div id="kanban-done" style="display:flex;flex-direction:column;gap:7px;min-height:60px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /#content -->
+</div><!-- /#app-body -->
+
+<!-- Notes Modal -->
+<div id="notes-modal">
+  <div style="background:#18171c;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:13px;font-weight:700;color:#c4b5fd">✏️ Quick Notes</span>
+      <button class="btn btn-g" id="btn-notes-close" style="padding:4px;border-radius:50%"><span class="material-symbols-outlined mi" style="font-size:15px">close</span></button>
+    </div>
+    <textarea id="notes-ta" style="width:100%;height:175px;background:transparent;padding:12px 16px;font-size:13px;color:#d4d4d8;resize:none;border:none;outline:none;line-height:1.6;font-family:'Inter',sans-serif" placeholder="Jot something down…"></textarea>
+    <div style="padding:7px 16px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:10px;color:#3a3840">Auto-saved</span>
+      <button class="btn btn-d" id="btn-notes-clear" style="font-size:10px;padding:3px 10px">Clear</button>
+    </div>
+  </div>
+</div>
+
+<button id="fab" title="Quick Notes">
+  <span class="material-symbols-outlined mi" style="color:white;font-size:19px">edit_note</span>
+</button>
+
+<!-- Task Add/Edit Modal -->
+<div id="task-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:440px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd" id="task-modal-title">Add Task</span>
+      <button id="task-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+      <input type="text" id="task-title-input" placeholder="Task title…" style="width:100%;font-size:13px"/>
+      <textarea id="task-desc-input" placeholder="Description (optional)" style="width:100%;height:60px;resize:none;font-size:12px;font-family:inherit"></textarea>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1">
+          <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Priority</label>
+          <select id="task-priority-input" style="width:100%;font-size:12px"><option value="low">🟢 Low</option><option value="medium" selected>🟡 Medium</option><option value="high">🔴 High</option></select>
+        </div>
+        <div style="flex:1">
+          <label style="font-size:10px;color:#52525b;text-transform:uppercase;display:block;margin-bottom:4px">Due Date</label>
+          <input type="date" id="task-due-input" style="width:100%;font-size:12px"/>
+        </div>
+      </div>
+    </div>
+    <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-s" id="task-modal-cancel" style="font-size:12px">Cancel</button>
+      <button class="btn btn-p" id="task-modal-save" style="font-size:12px">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Workspace Save Modal -->
+<div id="workspace-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:440px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd">Save Workspace</span>
+      <button id="workspace-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+      <input type="text" id="workspace-name-input" placeholder="Workspace name…" style="width:100%;font-size:13px"/>
+      <div id="workspace-tabs-preview" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px"></div>
+    </div>
+    <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-s" id="workspace-modal-cancel" style="font-size:12px">Cancel</button>
+      <button class="btn btn-p" id="workspace-modal-save" style="font-size:12px">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Collections Modal (replaces the stub) -->
+<div id="collections-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:520px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7);max-height:70vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd">📚 Bookmark Collections</span>
+      <button id="collections-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;gap:8px">
+      <input type="text" id="collection-name-input" placeholder="New collection name…" style="flex:1;font-size:12px"/>
+      <button class="btn btn-p" id="btn-add-collection" style="font-size:11px">+ Create</button>
+    </div>
+    <div id="collections-list" style="flex:1;overflow-y:auto;padding:12px 18px"></div>
+  </div>
+</div>
+
+<!-- Color Palette Picker Modal -->
+<div id="palette-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:480px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd">🎨 Color Palette Picker</span>
+      <button id="palette-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:8px">
+        <input type="text" id="palette-url-input" placeholder="Enter a URL to extract colors…" style="flex:1;font-size:12px"/>
+        <button class="btn btn-p" id="btn-palette-extract" style="font-size:11px">Extract</button>
+      </div>
+      <div id="palette-extracted" style="display:flex;gap:6px;flex-wrap:wrap;min-height:40px;align-items:center">
+        <p style="font-size:12px;color:#52525b">Generated palette will appear here.</p>
+      </div>
+      <div>
+        <p style="font-size:11px;color:#71717a;margin:0 0 8px">Preset Palettes</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="palette-presets"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-s" id="btn-palette-copy" style="font-size:11px;flex:1">Copy CSS</button>
+        <button class="btn btn-s" id="btn-palette-save" style="font-size:11px;flex:1">Save Palette</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dev Commands Reference Modal -->
+<div id="devref-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:600px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7);max-height:75vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd">⌨️ Dev Commands Reference</span>
+      <button id="devref-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <input type="text" id="devref-search" placeholder="Search commands…" style="width:100%;font-size:12px"/>
+    </div>
+    <div id="devref-list" style="flex:1;overflow-y:auto;padding:12px 18px"></div>
+  </div>
+</div>
+
+<!-- Theme Presets Modal -->
+<div id="theme-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:520px;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd">🎭 Theme Presets</span>
+      <button id="theme-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+      <div id="theme-presets" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+      <div style="border-top:1px solid rgba(255,255,255,.06);padding-top:12px">
+        <p style="font-size:11px;color:#71717a;margin:0 0 8px">Custom Theme</p>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="color" id="theme-bg" value="#0d0c10" style="width:40px;height:30px"/>
+          <input type="color" id="theme-accent" value="#7c3aed" style="width:40px;height:30px"/>
+          <input type="color" id="theme-text" value="#e5e1e7" style="width:40px;height:30px"/>
+          <button class="btn btn-p" id="btn-theme-apply" style="font-size:11px">Apply</button>
+          <button class="btn btn-s" id="btn-theme-save" style="font-size:11px">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div id="shortcuts-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center">
+  <div style="width:520px;max-height:80vh;background:#1a1820;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7);display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="font-size:14px;font-weight:700;color:#c4b5fd">⌨️ Keyboard Shortcuts</span>
+      <button id="shortcuts-modal-close" style="background:transparent;border:none;color:#52525b;cursor:pointer;font-size:18px">✕</button>
+    </div>
+    <div style="overflow-y:auto;padding:16px 18px;flex:1">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Command Palette</span>
+          <div style="display:flex;gap:4px"><kbd>Ctrl</kbd><kbd>K</kbd></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Focus Search Bar</span>
+          <kbd>/</kbd>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Toggle AI Sidebar</span>
+          <div style="display:flex;gap:4px"><kbd>Alt</kbd><kbd>C</kbd></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Close Modal / Blur Input</span>
+          <kbd>Esc</kbd>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Navigate Search Suggestions</span>
+          <div style="display:flex;gap:4px"><kbd>↑</kbd><kbd>↓</kbd></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Select Search Suggestion</span>
+          <kbd>Enter</kbd>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Toggle Ad Blocker</span>
+          <div style="display:flex;gap:4px"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>A</kbd></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Toggle Focus Mode</span>
+          <div style="display:flex;gap:4px"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px;color:#d4d4d8">Start/Stop Pomodoro</span>
+          <div style="display:flex;gap:4px"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
+          <span style="font-size:12px;color:#d4d4d8">Quick Notes</span>
+          <div style="display:flex;gap:4px"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd></div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:12px 18px;border-top:1px solid rgba(255,255,255,.06);text-align:center">
+      <p style="font-size:10px;color:#52525b;margin:0">Tip: Customize shortcuts in chrome://extensions/shortcuts</p>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script src="features-pro.js"></script>
+</body>
+</html>
